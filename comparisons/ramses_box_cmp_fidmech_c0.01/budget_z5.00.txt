@@ -1,0 +1,24 @@
+== dyablo_fiducial_mech_snx2_t10_c0.01 z=5.0000 box 5.96 cMpc: 8354 halos, M* 1.376e+09 Msun, Ndot_int 2.769e+54, Ndot_esc(RT) 1.693e+53 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 1.376e+09, Ndot_esc 1.693e+53
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    4698 |    0.001 |          0.001 |          0.006 |    0.577 | -11.38
+    7.5- 8.0 |    2259 |    0.001 |          0.000 |          0.002 |    0.328 | -11.61
+    8.0- 8.5 |     942 |    0.014 |          0.008 |          0.042 |    0.338 | -11.83
+    8.5- 9.0 |     323 |    0.046 |          0.026 |          0.077 |    0.184 | -13.23
+    9.0- 9.5 |      97 |    0.105 |          0.077 |          0.161 |    0.127 | -14.89
+    9.5-10.0 |      26 |    0.256 |          0.193 |          0.289 |    0.091 | -17.23
+   10.0-10.5 |       8 |    0.291 |          0.203 |          0.270 |    0.081 | -18.07
+   10.5-11.0 |       1 |    0.286 |          0.491 |          0.153 |    0.019 | -19.91
+== RAMSES_mech_snx2_t10_c0.01_fixed z=4.9998 box 5.96 cMpc: 8121 halos, M* 1.293e+09 Msun, Ndot_int 2.352e+54, Ndot_esc(RT) 1.660e+53 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 1.293e+09, Ndot_esc 1.660e+53
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    4406 |    0.001 |          0.000 |          0.003 |    0.496 | -10.94
+    7.5- 8.0 |    2328 |    0.001 |          0.000 |          0.003 |    0.721 | -11.03
+    8.0- 8.5 |     933 |    0.012 |          0.008 |          0.037 |    0.342 | -11.62
+    8.5- 9.0 |     321 |    0.042 |          0.032 |          0.097 |    0.217 | -13.13
+    9.0- 9.5 |      98 |    0.102 |          0.084 |          0.153 |    0.128 | -15.01
+    9.5-10.0 |      26 |    0.271 |          0.247 |          0.276 |    0.079 | -17.07
+   10.0-10.5 |       8 |    0.305 |          0.212 |          0.254 |    0.085 | -17.56
+   10.5-11.0 |       1 |    0.266 |          0.417 |          0.177 |    0.030 | -19.62
+wrote /lustre/orion/ast031/proj-shared/pocvirk/CoDaIII/prod_sr/pocvirk/dyablo/28102026/runs/ramses_box/cmp_fidmech_c0.01/budget_z5.00.png
+wrote /lustre/orion/ast031/proj-shared/pocvirk/CoDaIII/prod_sr/pocvirk/dyablo/28102026/runs/ramses_box/cmp_fidmech_c0.01/budget_z5.00_fesc.png

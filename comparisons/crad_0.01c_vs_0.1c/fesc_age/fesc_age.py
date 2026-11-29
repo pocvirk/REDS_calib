@@ -23,7 +23,12 @@ it, g, p = [s for s in run.snapshots() if s[2] and abs(run.snapshot_aexp(s[1]) -
 a = run.snapshot_aexp(g); z = 1 / a - 1
 boxh = run.lbox_mpc * run.h; ngrid = run.npart_1d
 dbtg.set_cosmology(run.cosmo)
-halos = dbtg.readfof(f"{rundir}/dashboard/fof/iter{it:07d}_b0.15/outputs", boxh, ngrid)
+import os
+fofdir = f"{rundir}/dashboard/fof/iter{it:07d}_b0.15"
+if not os.path.isdir(fofdir + "/outputs"):                 # 2026-11-27: no dashboard at this snapshot: run fof_dyablo as the dashboard would
+    galaxies.run_fof(run, p, fofdir, os.environ["FOF_DYABLO"], b=0.15, nmin=20)
+    print(f"  ran fof_dyablo -> {fofdir} ({time.time() - t0:.0f} s)", flush=True)
+halos = dbtg.readfof(fofdir + "/outputs", boxh, ngrid)
 L = run.lbox_mpc
 mbox = (run.cosmo.critical_density(0) * (L * u.Mpc).to(u.cm)**3).to(u.Msun) * run.cosmo.Om0
 hmass = halos[:, 1] * mbox / ngrid**3

@@ -1,0 +1,20 @@
+== dyablo_thermal_snx2_t10_c0.01 z=7.3333 box 5.96 cMpc: 5843 halos, M* 2.269e+08 Msun, Ndot_int 7.357e+53, Ndot_esc(RT) 1.120e+53 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 2.269e+08, Ndot_esc 1.120e+53
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    3385 |    0.003 |          0.003 |          0.012 |    0.552 | -11.61
+    7.5- 8.0 |    1601 |    0.016 |          0.026 |          0.097 |    0.574 | -11.84
+    8.0- 8.5 |     632 |    0.098 |          0.078 |          0.176 |    0.345 | -12.21
+    8.5- 9.0 |     182 |    0.168 |          0.142 |          0.229 |    0.245 | -13.92
+    9.0- 9.5 |      33 |    0.233 |          0.196 |          0.194 |    0.150 | -15.27
+    9.5-10.0 |      10 |    0.482 |          0.555 |          0.293 |    0.080 | -17.29
+== RAMSES_thermal_snx2_t10_c0.01 z=7.3332 box 5.96 cMpc: 5732 halos, M* 2.190e+08 Msun, Ndot_int 8.370e+53, Ndot_esc(RT) 1.143e+53 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 2.190e+08, Ndot_esc 1.143e+53
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    3192 |    0.002 |          0.001 |          0.005 |    0.512 | -11.23
+    7.5- 8.0 |    1680 |    0.018 |          0.021 |          0.075 |    0.497 | -11.63
+    8.0- 8.5 |     629 |    0.086 |          0.060 |          0.172 |    0.394 | -12.29
+    8.5- 9.0 |     186 |    0.157 |          0.122 |          0.231 |    0.258 | -13.64
+    9.0- 9.5 |      35 |    0.245 |          0.219 |          0.212 |    0.132 | -15.70
+    9.5-10.0 |      10 |    0.491 |          0.577 |          0.305 |    0.072 | -17.50
+wrote /lustre/orion/ast031/proj-shared/pocvirk/CoDaIII/prod_sr/pocvirk/dyablo/28102026/runs/ramses_box/cmp_fidth_c0.01/budget_z7.33.png
+wrote /lustre/orion/ast031/proj-shared/pocvirk/CoDaIII/prod_sr/pocvirk/dyablo/28102026/runs/ramses_box/cmp_fidth_c0.01/budget_z7.33_fesc.png

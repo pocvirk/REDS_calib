@@ -1,0 +1,38 @@
+== mech_snx2_t10_lmax10 z=7.3332 box 5.96 cMpc: 5936 halos, M* 1.599e+08 Msun, Ndot_int 5.087e+53, Ndot_esc(RT) 9.560e+52 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 1.599e+08, Ndot_esc 9.560e+52
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    3468 |    0.004 |          0.006 |          0.015 |    0.451 | -11.12
+    7.5- 8.0 |    1619 |    0.022 |          0.033 |          0.098 |    0.551 | -11.50
+    8.0- 8.5 |     616 |    0.101 |          0.085 |          0.200 |    0.441 | -12.49
+    8.5- 9.0 |     193 |    0.203 |          0.186 |          0.258 |    0.261 | -13.32
+    9.0- 9.5 |      30 |    0.210 |          0.169 |          0.166 |    0.184 | -14.71
+    9.5-10.0 |      10 |    0.460 |          0.521 |          0.263 |    0.095 | -16.53
+== thermal_snx2_t10_lmax10 z=7.3333 box 5.96 cMpc: 5843 halos, M* 2.269e+08 Msun, Ndot_int 7.357e+53, Ndot_esc(RT) 1.120e+53 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 2.269e+08, Ndot_esc 1.120e+53
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    3385 |    0.003 |          0.003 |          0.012 |    0.552 | -11.61
+    7.5- 8.0 |    1601 |    0.016 |          0.026 |          0.097 |    0.574 | -11.84
+    8.0- 8.5 |     632 |    0.098 |          0.078 |          0.176 |    0.345 | -12.21
+    8.5- 9.0 |     182 |    0.168 |          0.142 |          0.229 |    0.245 | -13.92
+    9.0- 9.5 |      33 |    0.233 |          0.196 |          0.194 |    0.150 | -15.27
+    9.5-10.0 |      10 |    0.482 |          0.555 |          0.293 |    0.080 | -17.29
+== mech_snx2_t10_lmax9 z=7.3331 box 5.96 cMpc: 5878 halos, M* 1.662e+08 Msun, Ndot_int 5.292e+53, Ndot_esc(RT) 7.414e+52 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 1.662e+08, Ndot_esc 7.414e+52
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    3408 |    0.004 |          0.006 |          0.024 |    0.541 | -11.41
+    7.5- 8.0 |    1606 |    0.022 |          0.024 |          0.082 |    0.484 | -12.41
+    8.0- 8.5 |     638 |    0.097 |          0.069 |          0.185 |    0.376 | -12.64
+    8.5- 9.0 |     184 |    0.178 |          0.155 |          0.258 |    0.233 | -13.36
+    9.0- 9.5 |      32 |    0.216 |          0.203 |          0.234 |    0.162 | -14.78
+    9.5-10.0 |      10 |    0.484 |          0.544 |          0.217 |    0.056 | -16.76
+== thermal_snx2_t10_lmax9 z=7.3332 box 5.96 cMpc: 5838 halos, M* 3.422e+08 Msun, Ndot_int 1.728e+54, Ndot_esc(RT) 1.027e+53 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 3.422e+08, Ndot_esc 1.027e+53
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    3374 |    0.002 |          0.001 |          0.008 |    0.563 | -11.56
+    7.5- 8.0 |    1596 |    0.011 |          0.006 |          0.052 |    0.479 | -11.68
+    8.0- 8.5 |     633 |    0.057 |          0.025 |          0.169 |    0.397 | -12.17
+    8.5- 9.0 |     192 |    0.115 |          0.068 |          0.247 |    0.217 | -13.92
+    9.0- 9.5 |      33 |    0.186 |          0.121 |          0.196 |    0.096 | -15.58
+    9.5-10.0 |      10 |    0.630 |          0.779 |          0.328 |    0.025 | -18.37
+wrote /lustre/orion/ast031/proj-shared/pocvirk/CoDaIII/prod_sr/pocvirk/dyablo/28102026/runs/reio_v2/compare_lmax9/budget_z7.33.png
+wrote /lustre/orion/ast031/proj-shared/pocvirk/CoDaIII/prod_sr/pocvirk/dyablo/28102026/runs/reio_v2/compare_lmax9/budget_z7.33_fesc.png

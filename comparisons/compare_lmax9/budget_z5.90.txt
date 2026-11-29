@@ -1,0 +1,42 @@
+== mech_snx2_t10_lmax10 z=5.8965 box 5.96 cMpc: 7619 halos, M* 5.702e+08 Msun, Ndot_int 1.124e+54, Ndot_esc(RT) 1.345e+53 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 5.702e+08, Ndot_esc 1.345e+53
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    4291 |    0.002 |          0.000 |          0.001 |    0.236 | -10.03
+    7.5- 8.0 |    2136 |    0.005 |          0.005 |          0.020 |    0.525 | -11.43
+    8.0- 8.5 |     823 |    0.034 |          0.036 |          0.134 |    0.439 | -11.83
+    8.5- 9.0 |     266 |    0.092 |          0.086 |          0.160 |    0.223 | -13.47
+    9.0- 9.5 |      79 |    0.147 |          0.155 |          0.212 |    0.163 | -14.48
+    9.5-10.0 |      21 |    0.445 |          0.437 |          0.369 |    0.101 | -17.41
+   10.0-10.5 |       3 |    0.274 |          0.281 |          0.106 |    0.045 | -17.80
+== thermal_snx2_t10_lmax10 z=5.8965 box 5.96 cMpc: 7572 halos, M* 7.618e+08 Msun, Ndot_int 1.457e+54, Ndot_esc(RT) 1.379e+53 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 7.618e+08, Ndot_esc 1.379e+53
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    4288 |    0.001 |          0.001 |          0.006 |    0.528 | -11.48
+    7.5- 8.0 |    2082 |    0.004 |          0.004 |          0.020 |    0.462 | -11.55
+    8.0- 8.5 |     833 |    0.033 |          0.025 |          0.103 |    0.392 | -11.91
+    8.5- 9.0 |     265 |    0.089 |          0.072 |          0.163 |    0.213 | -13.50
+    9.0- 9.5 |      81 |    0.168 |          0.174 |          0.254 |    0.138 | -15.23
+    9.5-10.0 |      20 |    0.447 |          0.503 |          0.341 |    0.064 | -17.49
+   10.0-10.5 |       3 |    0.257 |          0.220 |          0.115 |    0.049 | -17.66
+== mech_snx2_t10_lmax9 z=5.8964 box 5.96 cMpc: 7595 halos, M* 6.993e+08 Msun, Ndot_int 1.930e+54, Ndot_esc(RT) 9.840e+52 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 6.993e+08, Ndot_esc 9.840e+52
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    4266 |    0.001 |          0.001 |          0.009 |    0.591 | -11.15
+    7.5- 8.0 |    2141 |    0.004 |          0.001 |          0.009 |    0.352 | -11.55
+    8.0- 8.5 |     822 |    0.026 |          0.013 |          0.089 |    0.354 | -12.42
+    8.5- 9.0 |     261 |    0.068 |          0.045 |          0.149 |    0.169 | -13.58
+    9.0- 9.5 |      81 |    0.126 |          0.099 |          0.220 |    0.113 | -14.99
+    9.5-10.0 |      21 |    0.463 |          0.449 |          0.423 |    0.048 | -17.45
+   10.0-10.5 |       3 |    0.312 |          0.392 |          0.101 |    0.013 | -18.67
+== thermal_snx2_t10_lmax9 z=5.8965 box 5.96 cMpc: 7544 halos, M* 2.194e+09 Msun, Ndot_int 4.427e+54, Ndot_esc(RT) 1.308e+53 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 2.194e+09, Ndot_esc 1.308e+53
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    4256 |    0.000 |          0.000 |          0.000 |    0.113 | -10.34
+    7.5- 8.0 |    2094 |    0.001 |          0.001 |          0.018 |    0.614 | -11.34
+    8.0- 8.5 |     829 |    0.011 |          0.011 |          0.092 |    0.255 | -12.06
+    8.5- 9.0 |     258 |    0.032 |          0.029 |          0.185 |    0.186 | -13.81
+    9.0- 9.5 |      83 |    0.070 |          0.105 |          0.229 |    0.065 | -17.11
+    9.5-10.0 |      21 |    0.590 |          0.560 |          0.366 |    0.019 | -18.70
+   10.0-10.5 |       3 |    0.296 |          0.295 |          0.110 |    0.011 | -19.51
+wrote /lustre/orion/ast031/proj-shared/pocvirk/CoDaIII/prod_sr/pocvirk/dyablo/28102026/runs/reio_v2/compare_lmax9/budget_z5.90.png
+wrote /lustre/orion/ast031/proj-shared/pocvirk/CoDaIII/prod_sr/pocvirk/dyablo/28102026/runs/reio_v2/compare_lmax9/budget_z5.90_fesc.png

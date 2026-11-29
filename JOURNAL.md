@@ -2,6 +2,15 @@
 
 Recipe labels as in the README: `<SF>_<FB>[_snx<k>]_t<t_SNII>[_<hydro>]`.
 
+## 2026-11-29 (15:00): fiducial setup documented; time-stepping switches da, rt_subcycling_dt_fraction, reion_accel
+- New [`FIDUCIAL_SETUP.md`](FIDUCIAL_SETUP.md): every switch of the fiducial, with evidence and traps; template for new runs in `inis/fiducial/`.
+- **rt_subcycling_dt_fraction 1 adopted** (was 0.25). Iliev+09 Test 7 with the production hydro (`idealised_test_cases/t5_iliev7_rt_subcycling/`): f = 1 relative error 12% max / 0.18% median in x_HI, no front shift, clump neutral mass -1.3%; RAMSES-RT rt_nsubcycle 1000 gives similar errors. The old f dependence came from Test 7 runs made before rho_HII was advected by the hydro. Cosmological twin at 0.1 c (`compare_f1`): x_HII(z) within dz 0.02, M* -1 to -3.6%, f_esc within noise, 85 vs 225 node-h.
+- **da 1.01 adopted** (was 1.05). reion_accel (and f = 1) remove the RT limit on the pre-first-star steps, which then use da = 1.05: first star at a = 0.0516 vs 0.0493, SF history ~2% late in a, -13% M* to z = 5. da 1.01 restores the fiducial (a = 0.067: 260 stars vs 238 fiducial, 177 with da 1.05); ~0.2% more steps. The fiducial itself (0.01 c, f 0.25, reion_accel off) was not affected.
+- Consequence: the earlier "0.1 c forms 15-20% fewer stars" (2026-11-26) was mostly reion_accel. The clean pair `_raccel` vs `_crad0.1`: M* -2 to -7%, global f_esc +10-20% at z >= 5.9. RAMSES-RT `fidmech_c0.01` vs `_c0.1` (identical namelists but rt_c_fraction): M* +3 to +6%, f_esc -13 to -18% at z >= 5.9; both codes reionize identically at 0.1 c. Open question (`comparisons/compare_crad_codes`, `ramses_box_cmp_fidmech_c0.1`).
+- RT method: dyablo M1 uses a GLF flux (fixed), first order, recombination photons re-emitted; the RAMSES cosmological twins use `glf` and `rt_otsa=.false.` too. Only the Test 7 namelist (copied from the RAMSES tests dir) used `hll` + OTSA, hence its sharper shadows. GLF keeps point sources isotropic (HLL gives axis-aligned artefacts).
+- level_max 9 test (`compare_lmax9`): mech M* x1.04 / 1.23 / 1.50 at z 7.33 / 5.9 / 5, thermal x1.51 / 2.88 / 2.87; f_esc drops at lower resolution for both -> mech FB kept.
+- Box C (8 cMpc/h) at 0.1 c restarted from the ICs with f = 1, reion_accel, da 1.01 (8 nodes, ~850 node-h).
+
 ## 2026-11-26 (06:50): z = 5 twins; 8 cMpc/h bright-end UV LF excess = detection effect (mock JWST photometry)
 `comparisons/compare_twins_z5.00`, `comparisons/fiducial_twins/budget_twins_z5.00*`, `comparisons/boxC_lf_postproc/` (+ `mock_photometry/`,
 `scripts/`). Fiducial: smooth SF eps0.03 (n/n_th)^0.5, mech FB 2x SN, t_SNII 10 Myr, M_max 300 (closest MEGATRON recipe: smooth).

@@ -5,7 +5,9 @@ for the REDS simulations (dyablo, GPU AMR + M1 radiative transfer) on Frontier. 
 resolution, gives the observed cosmic SFR density / UV LF / stellar-to-halo mass relation **and** reionizes the
 Universe by z ~ 5.5-6.
 
-Start with [`JOURNAL.md`](JOURNAL.md) (dated findings), then the comparison figures in [`comparisons/`](comparisons/).
+**Restart point: [`FIDUCIAL_SETUP.md`](FIDUCIAL_SETUP.md)** (every switch of the fiducial model, why, what changing it did,
+the traps, and the three changes adopted for new runs). Then [`JOURNAL.md`](JOURNAL.md) (dated findings) and the comparison
+figures in [`comparisons/`](comparisons/).
 
 ## Layout
 
@@ -17,6 +19,8 @@ Start with [`JOURNAL.md`](JOURNAL.md) (dated findings), then the comparison figu
 | `idealised_test_cases/` | the 4 hydro validation tests (pancake, Galilean pancake, adiabatic cosmo T_halo vs T_vir, single SN): figures, reference values, pass criteria, setups |
 | `maps/` | halo maps (gas / HI columns, temperature, escape sky maps), e.g. `porosity_z9/` |
 | `discs_z7/` | isolated z = 7 disc tests (1e9 - 1e10 Msun halos, 195 pc): SF and f_esc vs SN energy and t_SNII |
+| `FIDUCIAL_SETUP.md` | the fiducial setup switch by switch (restart point after a pause) |
+| `inis/fiducial/` | `fiducial_production_template.ini`: fiducial + the changes adopted for new runs (da 1.01, rt_subcycling_dt_fraction 1, reion_accel) |
 | `inis/boxB/` | dyablo `.ini` of every cosmological run (header comment = what changed vs which parent, and why) |
 | `inis/ramses_box/` | RAMSES-RT namelists of the twin runs (same ICs) |
 | `inis/disc_z7/` | disc test templates + generator |
@@ -85,7 +89,7 @@ fixed recipe, see `JOURNAL.md`).
 `<SF>_<FB: th|mech|dc>[_snx<k>]_t<t_SNII>[_<hydro>]`, e.g. `eps0.3_mech_n10_snx2_t3_h2`. Older comparison sets
 (`compare_z7.7`, `compare_z8.09`, `compare_codalike_z9`, `ramses_box_*`) use run names as labels.
 
-## Run index (status 2026-11-26, 06:50 EST)
+## Run index (status 2026-11-29, 15:00 EST)
 
 | run | hydro | SF | FB | status / role |
 |---|---|---|---|---|
@@ -110,7 +114,14 @@ fixed recipe, see `JOURNAL.md`).
 | `h2_eps0.3_mech_n10_snx{2,5,10}_t3_ssp300` | **h2** | 0.3, n_th 10 | mech, 2x / 5x / 10x SN, t3, M_max 300 | FB campaign series B; **done (z = 5), x_HII 0.116 / 0.091 / 0.088**; `compare_fbw_B_z10.11`, `_z9.00`, `_z8.09`, `_z7.33`, `_z6.69`, `_z5.90`, `_z5.00` |
 | `h2_eps0.03n0.5c0.1_snx2_ssp300` | **h2** | 0.03 (n/n_th)^0.5 <= 0.1 | **thermal**, 2x SN, t10, M_max 300 | fiducial follow-up: FB type (thermal twin of the fiducial); **done** (z = 5, x_HII 0.998); 1.4x the stars, f_esc 0.15 vs 0.19 at z 7.33, see `comparisons/fiducial_twins/` |
 | `h2_eps0.03_mech_snx2_ssp300` | **h2** | **0.03 const** | mech, 2x SN, t10, M_max 300 | fiducial follow-up: is sqrt(n) SF needed?; **done** (z = 5, x_HII 0.88); steeper f_esc(Mh) (0.035 at 10^9.5-10 Msun vs 0.091 at z = 5), global f_esc 0.039 vs 0.061, see `comparisons/fiducial_twins/`, `comparisons/compare_twins_z5.00` |
-| `h2_eps0.03n0.5c0.1_mech_snx2_ssp300_crad0.1` | **h2** | 0.03 (n/n_th)^0.5 <= 0.1 | mech, 2x SN, t10, M_max 300 | fiducial follow-up: **c_rad 0.1 c** from the ICs (reion_accel on); 8 nodes since 2026-11-24 13:00; running (z ~ 5.04, x_HII 1.00); 0.85x the stars, f_esc 0.21 vs 0.19 at z 7.33 |
+| `h2_eps0.03n0.5c0.1_mech_snx2_ssp300_crad0.1` | **h2** | 0.03 (n/n_th)^0.5 <= 0.1 | mech, 2x SN, t10, M_max 300 | **c_rad 0.1 c**, reion_accel on (da 1.05: ~2% lag in a, compare with `_raccel`), f 0.25; **done (z = 5)** |
+| `h2_eps0.03n0.5c0.1_mech_snx2_ssp300_crad1` | **h2** | same | same | **c_rad 1 c**, reion_accel on (da 1.05), 8 nodes; **done (z = 5)** |
+| `h2_eps0.03n0.5c0.1_mech_snx2_ssp300_raccel` | **h2** | same | same | fiducial + reion_accel only (0.01 c, da 1.05): -13% M* = ~2% lag in a; the 0.01 c partner of `_crad0.1`; **done (z = 5)** |
+| `h2_eps0.03n0.5c0.1_mech_snx2_ssp300_crad0.1_f1` | **h2** | same | same | `_crad0.1` with rt_subcycling_dt_fraction 1: same x_HII(z), M* -3%, 2.6x cheaper; **done (z = 5)**; `comparisons/compare_f1` |
+| `h2_eps0.03n0.5c0.1_mech_snx2_ssp300_f1` | **h2** | same | same | fiducial (0.01 c) with rt_subcycling_dt_fraction 1: **ini only, not run** (at 0.01 c the 4 cMpc/h box is RT-limited, f barely matters) |
+| `h2_eps0.03n0.5c0.1_mech_snx2_ssp300_raccel_da1.01` | **h2** | same | same | `_raccel` with da 1.01: recovers the fiducial SF history; stopped at a ~ 0.077 (test) |
+| `h2_eps0.03n0.5c0.1_mech_snx2_ssp300_lmax9`, `h2_eps0.03n0.5c0.1_snx2_ssp300_lmax9` | **h2** | same | mech / thermal | level_max 9 (2.9 ckpc): mech M* x1.5, thermal x2.9 at z = 5 -> mech kept; **done**; `comparisons/compare_lmax9` |
+| `boxC_h2_eps0.03n0.5c0.1_mech_snx2_ssp300_crad0.1` | **h2** | same | same | 8 cMpc/h at **0.1 c**, f 1, reion_accel, **da 1.01**, 8 nodes; **running** since 2026-11-29 14:12 (~850 node-h) |
 | `boxC_h2_eps0.03n0.5c0.1_mech_snx2_ssp300` | **h2** | 0.03 (n/n_th)^0.5 <= 0.1 | mech, 2x SN, t10, M_max 300 | fiducial follow-up: **8 cMpc/h box** (512^3, levels 7-11, same resolution), 8 nodes; running (z ~ 6.1); 2.8x the stars per volume of the 4 cMpc/h fiducial at z 8.4, see `comparisons/box_size_4_vs_8mpc/`; bright-end UV LF excess explained by JWST-like detection (`comparisons/boxC_lf_postproc/`) |
 
 ## Updating

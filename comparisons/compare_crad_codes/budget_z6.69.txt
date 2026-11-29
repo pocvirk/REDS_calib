@@ -1,0 +1,42 @@
+== dyablo_mech_snx2_t10_c0.01 z=6.6923 box 5.96 cMpc: 6685 halos, M* 2.986e+08 Msun, Ndot_int 7.373e+53, Ndot_esc(RT) 1.121e+53 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 2.986e+08, Ndot_esc 1.121e+53
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    3862 |    0.004 |          0.005 |          0.021 |    0.723 | -11.34
+    7.5- 8.0 |    1800 |    0.010 |          0.012 |          0.037 |    0.470 | -11.43
+    8.0- 8.5 |     738 |    0.062 |          0.049 |          0.131 |    0.403 | -12.20
+    8.5- 9.0 |     222 |    0.127 |          0.094 |          0.157 |    0.255 | -13.34
+    9.0- 9.5 |      49 |    0.201 |          0.224 |          0.244 |    0.166 | -15.08
+    9.5-10.0 |      13 |    0.434 |          0.436 |          0.308 |    0.107 | -16.59
+   10.0-10.5 |       1 |    0.163 |          0.180 |          0.102 |    0.086 | -17.66
+== dyablo_mech_snx2_t10_c0.1_f1 z=6.6923 box 5.96 cMpc: 6569 halos, M* 2.425e+08 Msun, Ndot_int 6.210e+53, Ndot_esc(RT) 1.227e+53 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 2.425e+08, Ndot_esc 1.227e+53
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    3781 |    0.003 |          0.006 |          0.021 |    0.645 | -11.27
+    7.5- 8.0 |    1791 |    0.012 |          0.017 |          0.042 |    0.495 | -11.26
+    8.0- 8.5 |     722 |    0.069 |          0.070 |          0.171 |    0.484 | -12.28
+    8.5- 9.0 |     219 |    0.139 |          0.123 |          0.197 |    0.315 | -13.50
+    9.0- 9.5 |      43 |    0.192 |          0.182 |          0.184 |    0.200 | -14.44
+    9.5-10.0 |      12 |    0.413 |          0.420 |          0.267 |    0.125 | -16.45
+   10.0-10.5 |       1 |    0.172 |          0.182 |          0.119 |    0.129 | -17.55
+== RAMSES_mech_snx2_t10_c0.01 z=6.6916 box 5.96 cMpc: 6525 halos, M* 2.789e+08 Msun, Ndot_int 6.588e+53, Ndot_esc(RT) 1.091e+53 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 2.789e+08, Ndot_esc 1.091e+53
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    3665 |    0.003 |          0.004 |          0.015 |    0.626 | -11.28
+    7.5- 8.0 |    1852 |    0.012 |          0.010 |          0.034 |    0.532 | -11.45
+    8.0- 8.5 |     717 |    0.057 |          0.041 |          0.086 |    0.347 | -11.92
+    8.5- 9.0 |     230 |    0.122 |          0.100 |          0.169 |    0.282 | -12.85
+    9.0- 9.5 |      47 |    0.204 |          0.268 |          0.294 |    0.182 | -15.12
+    9.5-10.0 |      13 |    0.475 |          0.459 |          0.344 |    0.124 | -16.61
+   10.0-10.5 |       1 |    0.128 |          0.119 |          0.059 |    0.082 | -17.13
+== RAMSES_mech_snx2_t10_c0.1 z=6.6923 box 5.96 cMpc: 6570 halos, M* 2.913e+08 Msun, Ndot_int 7.522e+53, Ndot_esc(RT) 1.062e+53 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 2.913e+08, Ndot_esc 1.062e+53
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    3690 |    0.003 |          0.003 |          0.007 |    0.350 | -11.49
+    7.5- 8.0 |    1895 |    0.012 |          0.014 |          0.048 |    0.470 | -11.50
+    8.0- 8.5 |     704 |    0.058 |          0.043 |          0.111 |    0.360 | -12.33
+    8.5- 9.0 |     219 |    0.123 |          0.100 |          0.165 |    0.234 | -12.78
+    9.0- 9.5 |      48 |    0.209 |          0.239 |          0.246 |    0.145 | -15.26
+    9.5-10.0 |      13 |    0.443 |          0.509 |          0.347 |    0.096 | -16.77
+   10.0-10.5 |       1 |    0.153 |          0.091 |          0.076 |    0.117 | -17.13
+wrote compare_crad_codes/budget_z6.69.png
+wrote compare_crad_codes/budget_z6.69_fesc.png

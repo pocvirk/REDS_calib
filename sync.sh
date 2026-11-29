@@ -24,6 +24,15 @@ for d in $V/compare_*/ $R/ramses_box/compare_*/; do s=$(basename $d); [ ${d#$R/r
 done
 [ -f $V/compare_z8.png ] && cp -u $V/compare_z8.png $H/comparisons/compare_z8.09/compare_z8_custom.png
 
+# per-redshift subfolders of comparison sets (compare_f1, compare_lmax9, ...: z<z>/ from compare_dashboard.py), 2026-11-29
+for d in $V/compare_*/z*/; do [ -d "$d" ] || continue; s=$(basename $(dirname $d)); cp_png $d $H/comparisons/$s/$(basename $d)
+  [ -f $d/dashboard_compare.pdf ] && cp -u $d/dashboard_compare.pdf $H/comparisons/$s/$(basename $d)/; done
+for d in $V/compare_*/; do s=$(basename $d); for t in $d/budget_z*.txt $d/sfr_sfr.txt; do [ -f $t ] && cp -u $t $H/comparisons/$s/; done; done
+# RAMSES-RT twin vs dyablo comparisons (runs/ramses_box/cmp_ramses.sh -> cmp_<run>/), 2026-11-29
+for d in $R/ramses_box/cmp_*/; do [ -d "$d" ] || continue; s=ramses_box_$(basename $d); cp_png $d $H/comparisons/$s
+  for t in $d/budget_z*.txt $d/sfr_sfr.txt; do [ -f $t ] && cp -u $t $H/comparisons/$s/; done
+  for z in $d/z*/; do [ -d "$z" ] && cp_png $z $H/comparisons/$s/$(basename $z); done; done
+
 # FB-strength campaign trend tables (runs/reio_v2/fbtrend.py via auto_fbw.sh)
 [ -d $V/fbw_trend ] && { cp_png $V/fbw_trend $H/comparisons/fbw_trend; cp -u $V/fbw_trend/*.txt $H/comparisons/fbw_trend/ 2>/dev/null || true; }
 
@@ -60,6 +69,12 @@ cp -u $F/adiabatic_halos_a0.100_fb_rc.png $F/adiabatic_phase_a0.100_fb_rc.png $F
 cp -u $R/fbcomp_fb/fb_history.png $R/fbcomp_fb/fb_slices.png $T/t4_single_sn/
 for t in t1_t2_pancake:t1_pancake t3_adiabatic:t3_adiabatic_cosmo t4_sn:t4_single_sn; do
   mkdir -p $T/${t#*:}/setup; find $K/${t%%:*} -maxdepth 1 -type f ! -name "*.png" -exec cp -u {} $T/${t#*:}/setup/ \;; done
+
+# Iliev+09 Test 7 (photoevaporating clump), rt_subcycling_dt_fraction: dyablo production hydro + RAMSES-RT rt_nsubcycle, 2026-11-28
+I=$T/t5_iliev7_rt_subcycling; mkdir -p $I/setup
+cp -u $R/rt_subcycling_iliev_ramses/fronts_dyablo.png $R/rt_subcycling_iliev_ramses/fronts_ramses.png $R/rt_subcycling_iliev_prodhydro/iliev7.png $I/ 2>/dev/null || true
+cp -u $R/rt_subcycling_iliev_ramses/relerr.log $R/rt_subcycling_iliev_ramses/compare_ramses.log $R/rt_subcycling_iliev_prodhydro/compare7.log $I/ 2>/dev/null || true
+cp -u $R/rt_subcycling_iliev_ramses/iliev7_base.nml $R/rt_subcycling_iliev_ramses/*.py $R/rt_subcycling_iliev_prodhydro/iliev7_f1_t50.ini $R/rt_subcycling_iliev_prodhydro/iliev7_ref.ini $R/rt_subcycling_iliev_prodhydro/compare.py $I/setup/ 2>/dev/null || true
 
 # reports (short LaTeX PDFs)
 mkdir -p $H/reports; cp -u $R/sf_halo_diag/report_2026-11-17/report.pdf $H/reports/2026-11-17_hydro_validation.pdf

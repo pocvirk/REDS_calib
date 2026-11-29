@@ -2,9 +2,10 @@
 fig 1 <out>_age.png : photon-weighted ray-traced f_esc vs stellar age, per halo mass bin (top), share of intrinsic photons per age bin (bottom)
 fig 2 <out>_gas.png : gas around young (< 5 Myr) star particles: median n_H(r), x_HI(r) (volume-weighted), CDF of x_HI (mass-weighted, < 0.3 pkpc)
 <out>.txt           : the numbers
-usage: python fesc_age_plot.py <npz dir> <out prefix>
+usage: python fesc_age_plot.py <npz dir> <out prefix> [run:label:linestyle ...]
+       (2026-11-27) optional run list; default: fiducial 0.01c (solid) vs crad0.1 (dashed). First run = reference.
 """
-import sys, glob
+import sys, glob, os
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -13,7 +14,10 @@ import matplotlib.pyplot as plt
 D, out = sys.argv[1], sys.argv[2]
 F = "h2_eps0.03n0.5c0.1_mech_snx2_ssp300"
 RUNS = [(F, "fiducial c_rad 0.01c", "-"), (F + "_crad0.1", "c_rad 0.1c (reion_accel)", "--")]
-AS = ["0.13", "0.145", "0.1667"]
+if len(sys.argv) > 3:
+    RUNS = [tuple(x.split(":", 2)) for x in sys.argv[3:]]
+LEG = " vs ".join(f"{lab} ({ls})" for _, lab, ls in RUNS)
+AS = os.environ.get("FESC_AS", "0.13,0.145,0.1667").split(",")     # 2026-11-27: scale factors to plot (env FESC_AS)
 AGE = np.array([0, 1, 2, 3, 5, 7, 10, 15, 20, 30, 50])
 MB = [(7.0, 8.5, "C0"), (8.5, 9.5, "C1"), (9.5, 11.0, "C3")]
 TITLE = "smooth SF eps0.03 (n/n_th)^0.5, mech FB 2x SN, t_SNII 10 Myr, BPASS M_max 300 (closest MEGATRON recipe: smooth), 4 cMpc/h"
@@ -52,7 +56,7 @@ for j, A in enumerate(AS):
     a2.set_ylabel("share of intrinsic ionizing photons"); a2.set_xlabel("stellar age [Myr]"); a2.set_xscale("log"); a2.set_xlim(0.4, 45)
     if j == 0: h_, l_ = a1.get_legend_handles_labels()
 lax = fig.add_subplot(gs[:, -1]); lax.axis("off"); lax.legend(h_, l_, loc="center left", fontsize=7.5, frameon=False)
-fig.suptitle("Test 1: f_esc by stellar age, c_rad 0.01c (solid) vs 0.1c (dashed). " + TITLE, fontsize=8.5)
+fig.suptitle("Test 1: f_esc by stellar age, " + LEG + ". " + TITLE, fontsize=8.5)
 fig.tight_layout(rect=(0, 0, 1, 0.97)); fig.savefig(out + "_age.png", dpi=110); plt.close(fig)
 
 # ---- fig 2
@@ -81,6 +85,6 @@ for j, A in enumerate(AS):
     ax[2].set_xscale("log"); ax[2].set_xlim(1e-6, 1.05); ax[2].grid(alpha=0.3); ax[2].set_xlabel("x_HI (mass-weighted, r < 0.3 pkpc)"); ax[2].set_ylabel("cumulative fraction of young star particles")
     if j == 0: h_, l_ = ax[0].get_legend_handles_labels()
 lax = fig.add_subplot(gs[:, -1]); lax.axis("off"); lax.legend(h_, l_, loc="center left", fontsize=7.5, frameon=False)
-fig.suptitle("Test 2: gas around young stars, c_rad 0.01c (solid) vs 0.1c (dashed). " + TITLE, fontsize=8.5)
+fig.suptitle("Test 2: gas around young stars, " + LEG + ". " + TITLE, fontsize=8.5)
 fig.tight_layout(rect=(0, 0, 1, 0.97)); fig.savefig(out + "_gas.png", dpi=110); plt.close(fig)
 print("wrote", out + "_age.png", out + "_gas.png", out + ".txt")

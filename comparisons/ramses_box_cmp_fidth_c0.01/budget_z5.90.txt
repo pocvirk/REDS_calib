@@ -1,0 +1,22 @@
+== dyablo_thermal_snx2_t10_c0.01 z=5.8965 box 5.96 cMpc: 7572 halos, M* 7.618e+08 Msun, Ndot_int 1.457e+54, Ndot_esc(RT) 1.379e+53 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 7.618e+08, Ndot_esc 1.379e+53
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    4288 |    0.001 |          0.001 |          0.006 |    0.528 | -11.48
+    7.5- 8.0 |    2082 |    0.004 |          0.004 |          0.020 |    0.462 | -11.55
+    8.0- 8.5 |     833 |    0.033 |          0.025 |          0.103 |    0.392 | -11.91
+    8.5- 9.0 |     265 |    0.089 |          0.072 |          0.163 |    0.213 | -13.50
+    9.0- 9.5 |      81 |    0.168 |          0.174 |          0.254 |    0.138 | -15.23
+    9.5-10.0 |      20 |    0.447 |          0.503 |          0.341 |    0.064 | -17.49
+   10.0-10.5 |       3 |    0.257 |          0.220 |          0.115 |    0.049 | -17.66
+== RAMSES_thermal_snx2_t10_c0.01 z=5.8964 box 5.96 cMpc: 7296 halos, M* 7.346e+08 Msun, Ndot_int 1.529e+54, Ndot_esc(RT) 1.616e+53 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 7.346e+08, Ndot_esc 1.616e+53
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    3984 |    0.001 |          0.002 |          0.014 |    0.639 | -11.51
+    7.5- 8.0 |    2117 |    0.004 |          0.002 |          0.015 |    0.660 | -11.71
+    8.0- 8.5 |     823 |    0.029 |          0.025 |          0.095 |    0.404 | -12.66
+    8.5- 9.0 |     269 |    0.084 |          0.070 |          0.137 |    0.207 | -13.83
+    9.0- 9.5 |      79 |    0.150 |          0.160 |          0.213 |    0.141 | -15.06
+    9.5-10.0 |      21 |    0.464 |          0.417 |          0.324 |    0.082 | -17.88
+   10.0-10.5 |       3 |    0.268 |          0.323 |          0.202 |    0.066 | -18.36
+wrote /lustre/orion/ast031/proj-shared/pocvirk/CoDaIII/prod_sr/pocvirk/dyablo/28102026/runs/ramses_box/cmp_fidth_c0.01/budget_z5.90.png
+wrote /lustre/orion/ast031/proj-shared/pocvirk/CoDaIII/prod_sr/pocvirk/dyablo/28102026/runs/ramses_box/cmp_fidth_c0.01/budget_z5.90_fesc.png

@@ -1,0 +1,96 @@
+! 2026-11-28: RAMSES-RT twin of dyablo settings/cosmo/iliev7.ini (Iliev+09 Test 7, photoevaporating clump, with hydro),
+! derived from the in-sync test ramses/tests/rt/shadow2d/shadow2d.nml (same background, clump and flux, 2D there).
+! Changes vs shadow2d: 3D 128^3, clump sphere r=0.8 kpc at (5.0,3.3,3.3) as in Iliev/dyablo, z_ave=0 (H only),
+! courant_factor=0.8 (production), outputs at 1,3,10,15,50 Myr (dyablo comparison times). Scanned: rt_nsubcycle.
+&RUN_PARAMS
+hydro=.true.
+rt=.true.
+static=.false.
+ncontrol=100
+nremap=0
+/
+
+&AMR_PARAMS
+levelmin=7
+levelmax=7
+ngridmax=60000
+boxlen=6.6
+/
+
+&INIT_PARAMS
+nregion=2
+region_type(:)='square','square'
+x_center=3.3,     5.0
+y_center=3.3,     3.3
+z_center=3.3,     3.3
+length_x=100.0,   1.6
+length_y=100.0,   1.6
+length_z=100.0,   1.6
+exp_region=2,     2
+d_region=2d-4,    4d-2
+p_region=1.4d-08, 1.4d-08
+/
+
+&OUTPUT_PARAMS
+tout=1,3,10,15,50
+/
+
+&HYDRO_PARAMS
+courant_factor=0.8
+pressure_fix=.true.
+/
+
+&UNITS_PARAMS
+units_length=3.09d21
+units_density=1.66000d-24
+units_time=3.1556926d13
+/
+
+&COOLING_PARAMS
+cooling=.true.
+z_ave=0.
+/
+
+&BOUNDARY_PARAMS
+nboundary=6
+ibound_min=-1,+1,-1,-1,-1,-1
+ibound_max=-1,+1,+1,+1,+1,+1
+jbound_min= 0, 0,+1,-1, 0, 0
+jbound_max= 0, 0,+1,-1, 0, 0
+kbound_min= 0, 0, 0, 0,+1,-1
+kbound_max= 0, 0, 0, 0,+1,-1
+bound_type= 2, 2, 2, 2, 2, 2
+/
+
+&RT_PARAMS
+X=1d0
+Y=0d0
+isHe=.false.
+rt_flux_scheme='hll'
+hll_evals_file='/lustre/orion/ast031/proj-shared/pocvirk/CoDaIII/prod_sr/pocvirk/dyablo/28102026/ramses/rt/hll_evals.list'
+rt_courant_factor=0.8
+rt_c_fraction=0.01
+rt_smooth=.true.
+rt_nsubcycle=NSUB
+rt_otsa=.true.
+rt_nsource=1
+rt_source_type=1*'square'
+rt_src_x_center=0.05
+rt_src_y_center=3.3
+rt_src_z_center=3.3
+rt_src_length_x=0.1
+rt_src_length_y=100.
+rt_src_length_z=100.
+rt_src_group=1
+rt_n_source=1d6
+rt_u_source=1.
+rt_v_source=0.
+rt_w_source=0.
+/
+
+&RT_GROUPS
+group_csn(1,:)= 1.6d-18
+group_cse(1,:)= 1.1d-18
+group_egy     = 29.6
+spec2group    = 1
+/
