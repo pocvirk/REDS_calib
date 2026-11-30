@@ -9,5 +9,5 @@ Technical notes on the dyablo hydro used for REDS.
   including a first-order RAMSES-RT twin of the fiducial run (slope_type 0, z = 9 and 7.33; being continued to z = 5).
   Written for D. Aubert and K. Tep.
 - `figs/`: figures; `scripts/`: Sedov setups (dyablo inis + job, RAMSES namelists + job), Sedov analysis (exact solution),
-  pancake figure script, `ramses_o1/` (first-order RAMSES-RT twin: namelist, analysis chain, halo maps, x_HII plot).
+  pancake figure script, `ramses_o1/` (first-order RAMSES-RT twin: namelist, analysis chain, halo maps with young stars + f_esc sky maps (ramses_halo_maps2.py), x_HII plot).
 - Build: `pdflatex hydro_note.tex` twice (Frontier: `module load Core/24.00 texlive/20220321`).

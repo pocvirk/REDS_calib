@@ -493,11 +493,13 @@ dyablo's \code{HydroUpdate_euler_ion} without slopes. Results at $z=9$ and $7.33
 0.165 $\to$ 0.090 ($\times1.8$) at $z=7.33$, at nearly the same stellar mass (1.58 vs $1.48\times10^8$\,M$_\odot$ at $z=7.33$).
 The loss is concentrated in $M_h>3\times10^8$\,M$_\odot$, which emit most of the photons ($\fesc$ 0.084 $\to$ 0.049 in the
 $10^{9.5}$--$10^{10}$\,M$_\odot$ bin; Fig.~\ref{fig:ramses_o1}, right). Small halos are unchanged.
-\item Halo maps (Fig.~\ref{fig:ramses_o1_maps}): in first order the gas is smoother and more centrally concentrated ($N_H$
-has less small-scale structure and the SN-heated spots are more compact), but the HI morphology changes much less than in
-dyablo (compare Fig.~\ref{fig:maps}): there is no obvious continuous HI envelope, and the drop in $\fesc$ is not visible by eye.
-Per halo the effect is noisy (at $z=9$ one of the three most massive halos has a higher $\fesc$ in first order); at $z=7.33$ two
-of the three drop by $\times2$--2.5 and the third is unchanged.
+\item Halo maps (Fig.~\ref{fig:ramses_o1_maps}, same panels as Fig.~\ref{fig:maps}): in first order the gas is smoother
+($N_H$ has less small-scale structure), the young stars sit in a more compact central clump, and the SN-heated spots are
+smaller. The HI morphology changes much less than in dyablo: there is no obvious continuous HI envelope. Instead the sky
+maps show a lower transmission over most of the sphere, a partially opaque veil rather than more fully blocked directions
+(open-sky fraction $\simeq0$ in both runs). The sky-averaged transmission reproduces the dashboard $\fesc$ to within 0.005.
+Per halo the effect is noisy: at $z=7.33$ two of the three most massive halos drop by $\times2$--2.5 and the third is unchanged;
+at $z=9$ two drop by $\times2$--3 and one rises by $\times2.3$.
 \end{itemize}
 So RAMSES at first order reproduces the dyablo trend qualitatively (lower $\fesc$ in the massive halos, later reionization)
 with a milder smoothing of the halo gas. The amplitude is smaller at $z=9$ in RAMSES ($\times1.15$ vs $\times2$--5 in dyablo) and similar by $z\approx7$
@@ -513,10 +515,12 @@ Right: photon-weighted $\fesc$ vs halo mass at $z=7.33$ (solid: ray-traced on $R
 \label{fig:ramses_o1}
 \end{figure}
 \begin{figure}[h]
-\centering\includegraphics[width=\textwidth]{figs/ramses_o1_maps_z7.33.png}
-\caption{RAMSES-RT, most massive halo at $z=7.33$ ($7.8\times10^9$\,M$_\odot$): MUSCL-Hancock (top, $\fesc=0.13$) vs first
-order (bottom, $\fesc=0.054$). Columns as in Fig.~\ref{fig:maps}: $N_H$, $N_{\rm HI}$, mass-weighted $T$ through $|z|<R_{200}$.}
-\label{fig:ramses_o1_maps}
+\centering\includegraphics[width=\textwidth]{figs/ramses_o1_maps_z7.33.png}\\
+\includegraphics[width=\textwidth]{figs/ramses_o1_maps_z7.33_h1.png}
+\caption{RAMSES-RT, the two most massive halos at $z=7.33$ ($7.8$ and $6.7\times10^9$\,M$_\odot$), MUSCL-Hancock (upper row of
+each pair) vs first order (lower row). Columns as in Fig.~\ref{fig:maps}: $N_H$ with stars younger than 10\,Myr (cyan),
+$N_{\rm HI}$, mass-weighted $T$ through $|z|<R_{200}$, and the photon-weighted transmission on the $R_{200}$ sphere
+($\fesc$ 0.128 vs 0.053 and 0.100 vs 0.051).}
 \end{figure}
 
 \clearpage
