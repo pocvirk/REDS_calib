@@ -211,6 +211,54 @@ SN energy: $\eta_\mathrm{SN}=0.2$, $10^{51}$\,erg per $M_\mathrm{SNII}$ of stars
 \end{frame}
 
 %---------------------------------------------------------------
+\begin{frame}{Does mechanical FB raise $\fesc$? Same halos, same hydro, $z=7.33$}
+\centering
+\includegraphics[width=0.74\linewidth]{figs/maps_fb_halo0.png}
+\begin{columns}[T]
+\column{0.44\textwidth}
+\tiny
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$M_h$ [M$_\odot$] & $\fesc$ mech & $\fesc$ th. & $M_*$ mech/th.\\
+\midrule
+$7.8\times10^9$ (above) & 0.07 & 0.11 & 0.65\\
+$6.6\times10^9$ & 0.11 & 0.11 & 0.75\\
+$4.3\times10^9$ & 0.17 & 0.20 & 0.76\\
+$1.6\times10^9$ & 0.17 & 0.12 & 0.74\\
+\bottomrule
+\end{tabular}
+\column{0.54\textwidth}
+\scriptsize
+\begin{itemize}
+\item With the same hydro, \alert{same $\fesc$}: per halo either way; box global $\fesc$ identical at $z=5$ (0.061), 0.19 vs 0.15 at $z=7.3$.
+\item What mech buys: \alert{25--35\% fewer stars} per halo, and robustness to resolution.
+\item Thermal heats the whole halo to $10^{5-6}$\,K; mech keeps cooler, clumpier gas.
+\end{itemize}
+\end{columns}
+\src{Fiducial vs thermal twin; sky map = photon-weighted transmission on the $R_{200}$ sphere (mean = dashboard ray-traced $\fesc$). scripts/halo\_maps\_fb.py.}
+\end{frame}
+
+\begin{frame}{What did raise $\fesc$: the hydro scheme (same recipe, same halo, $z=9$)}
+\centering
+\includegraphics[width=0.78\linewidth]{figs/hydro_mech_halo2.png}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\footnotesize
+Top: 1st order; bottom: production hydro (RK2 + minmod, $e_\mathrm{int}$ remap, RAMSES-like refinement). $M_h=2\times10^9$\,M$_\odot$, $\epsilon=0.03$, mech FB 2$\times$ SN.
+\begin{itemize}
+\item $\fesc$ 0.03 $\to$ \alert{0.16} at the same $M_*$ (thermal $\sqrt{n}$ recipe: 0.012 $\to$ 0.15).
+\end{itemize}
+\column{0.48\textwidth}
+\footnotesize
+\begin{itemize}
+\item HI broken into clumps and filaments with clear sightlines between SN bubbles; 1st order: smooth HI envelope.
+\item 7 of 9 halo/recipe pairs: open sky 0--0.15 $\to$ 0.2--0.7. Box: global $\fesc$ $\times$2--5 at $z=9$, $\times$2.2 at $z=5$.
+\end{itemize}
+\end{columns}
+\src{maps/porosity\_z9 (halo 2); JOURNAL 2026-11-19.}
+\end{frame}
+
+%---------------------------------------------------------------
 \section{The way out: the MEGATREND}
 
 \begin{frame}{The MEGATREND (after MEGATRON)}
@@ -466,6 +514,23 @@ Affordable with RT subcycling $f=1$ (85 node-h, 4\,cMpc/h).
 \end{columns}
 \end{frame}
 
+\begin{frame}{What JWST would see of our bright galaxies ($z=6.69$, 8\,cMpc/h)}
+\begin{columns}[T]
+\column{0.62\textwidth}
+\includegraphics[width=\linewidth]{figs/detect_stamps_z6.69.png}
+\column{0.37\textwidth}
+\footnotesize
+Three brightest halo classes ($\log M_h$ 10.2, 10.5, 10.7; intrinsic $M_\mathrm{UV}=-17.8$, $-18.7$, $-19.2$):
+\begin{itemize}
+\item Intrinsic UV light is extended ($r_{1/2}$ 1.3--1.6\,pkpc) and clumpy.
+\item At JADES depth only 9--55\% of the light is in detected pixels, split into 4--13 segments.
+\item Main-source Kron magnitude up to 2.3\,mag fainter than the truth (faintest halo: $-15.4$ vs $-17.8$); observed sizes 0.2--0.3\,pkpc.
+\end{itemize}
+$\Rightarrow$ the bright-end excess of the intrinsic LF moves onto the data once detection is modelled.
+\end{columns}
+\src{scripts/detect\_stamps.py (from comparisons/boxC\_lf\_postproc); mock NIRCam F115W, Moffat PSF, white noise, photutils detection + deblending.}
+\end{frame}
+
 %---------------------------------------------------------------
 \begin{frame}{Status}
 \small
@@ -480,6 +545,38 @@ Affordable with RT subcycling $f=1$ (85 node-h, 4\,cMpc/h).
 \item First full 4\,cMpc/h run of the redefined fiducial.
 \end{itemize}
 \textbf{Cost at 8\,cMpc/h, 0.1$c$:} dyablo $\sim$550--750 node-h; RAMSES-RT estimate 1150--1700 (CPU only; 4\,cMpc/h measured: 85 vs 144 node-h on 8 nodes).
+\end{frame}
+
+\begin{frame}{Cost: 64\,cMpc/h to $z=5$ at box C resolution, 0.1$c$}
+\footnotesize
+$512\times$ the volume of box C $\Rightarrow$ $\sim512\times$ the cells (quasi-Lagrangian refinement). Same cells per GPU: box C on 8 nodes $\to$ \textbf{4096 nodes} (32768 GPUs $=8^5$, MG-friendly).
+\centerline{node-h $=$ 650 (box C 0.1$c$, 8 nodes) $\times\,512\times S_\mathrm{steps}\times W_\mathrm{step}$}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & optimistic & central & pessimistic\\
+\midrule
+$S_\mathrm{steps}$, 8$\to$64\,cMpc/h & $1.3^3=2.2$ & $1.5^3=3.4$ & $2^3=8$\\
+$W_\mathrm{step}$, 8$\to$4096 nodes & 1.9 & 2.2 & 2.5\\
+\midrule
+\textbf{node-h} & \textbf{1.4\,M} & \textbf{2.5\,M} & \textbf{6.7\,M}\\
+wall-clock on 4096 nodes & 14\,d & 25\,d & 68\,d\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+With $f=0.25$ instead of 1: $\times2.6$. 8192 nodes (MG on 32768 GPUs, rest on 65536): $\sim+20\%$ node-h for $\sim0.6\times$ the wall-clock.
+\column{0.43\textwidth}
+\scriptsize
+\begin{itemize}
+\item \textbf{Base:} box C 0.1$c$ projected 550--750 node-h (running, $z\approx10.8$; same pace as box C 0.01$c$, 392 node-h).
+\item \textbf{$S_\mathrm{steps}$} is the big unknown: global time step set by the hottest SN cells anywhere in the box. 4$\to$8\,cMpc/h measured $1.5\times$ (0.01$c$, full run) and $2.5\times$ (0.1$c$, $f=1$, to $z\approx11$); expected to saturate with box size.
+\item \textbf{$W_\mathrm{step}$:} pure-DM weak scaling 8$\to$4096 nodes $4.3\times$ per step; gravity is 20--25\% of our loop, the rest is neighbour-only.
+\item Per-level time steps would remove most of $S_\mathrm{steps}$ (major development).
+\end{itemize}
+\end{columns}
 \end{frame}
 
 \begin{frame}{Open questions (for discussion)}
