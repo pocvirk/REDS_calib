@@ -1,0 +1,28 @@
+z2 RAMSES 1st order, no fix                          a=0.3489  T/T_an: far 6.66e+04  just before shock 3.84e+06  T_max 1.656e+06 K  T(mid-plane) 1.656e+06 K  rho_max 5.3
+z2 RAMSES 1st order, pressure fix beta=0.5           a=0.3458  T/T_an: far 1.03  just before shock 0.897  T_max 2.573e-01 K  T(mid-plane) 2.573e-01 K  rho_max 5.1
+z2 RAMSES MUSCL-Hancock, no fix                      a=0.3478  T/T_an: far -1.52e+06  just before shock 2.65e+06  T_max 5.787e+05 K  T(mid-plane) 1.937e+05 K  rho_max 3.6
+z2 RAMSES MUSCL-Hancock, pressure fix beta=0.5       a=0.3451  T/T_an: far 1.04  just before shock 0.928  T_max 2.276e-01 K  T(mid-plane) 2.276e-01 K  rho_max 3.5
+z2 RAMSES MUSCL-Hancock, pressure fix beta=0 (3D twins) a=0.3478  T/T_an: far 1.04  just before shock 2.65e+06  T_max 5.787e+05 K  T(mid-plane) 1.937e+05 K  rho_max 3.6
+z2 dyablo RK2, no fix                                a=0.3346  T/T_an: far 0.239  just before shock 2.04e+05  T_max 9.331e+04 K  T(mid-plane) 9.331e+04 K  rho_max 3.1
+z2 dyablo RK2, entropy eta=0.1 (Tep et al.)          a=0.3346  T/T_an: far 1.03  just before shock 0.957  T_max 2.485e-01 K  T(mid-plane) 2.485e-01 K  rho_max 3.1
+z2 dyablo RK2, entropy eta=1e-2                      a=0.3346  T/T_an: far 1.03  just before shock 0.957  T_max 6.879e+04 K  T(mid-plane) 6.879e+04 K  rho_max 3.1
+z2 dyablo RK2, entropy eta=3e-3                      a=0.3346  T/T_an: far 1.03  just before shock 0.966  T_max 9.160e+04 K  T(mid-plane) 9.160e+04 K  rho_max 3.1
+z2 dyablo RK2, entropy eta=0.1 + shock-aware beta=1  a=0.3346  T/T_an: far 1.03  just before shock 0.957  T_max 2.485e-01 K  T(mid-plane) 2.485e-01 K  rho_max 3.1
+z2 dyablo RK2, entropy eta=0.1 + shock-aware beta=0.5 a=0.3346  T/T_an: far 1.03  just before shock 0.957  T_max 2.485e-01 K  T(mid-plane) 2.485e-01 K  rho_max 3.1
+z2 dyablo RK2, entropy eta=0.1 + shock-aware beta=0.25 a=0.3346  T/T_an: far 1.03  just before shock 0.957  T_max 2.485e-01 K  T(mid-plane) 2.485e-01 K  rho_max 3.1
+z2 dyablo RK2, entropy eta=0.1 + shock-aware beta=0.1 a=0.3346  T/T_an: far 1.03  just before shock 0.959  T_max 2.485e-01 K  T(mid-plane) 2.485e-01 K  rho_max 3.1
+z2 dyablo RK2, entropy eta=0.1 + shock-aware beta=0.02 a=0.3346  T/T_an: far 1.03  just before shock 3.01  T_max 8.471e+03 K  T(mid-plane) 2.484e-01 K  rho_max 3.1
+z0 RAMSES 1st order, no fix                          a=1.0051  T/T_an: far 2.68e+07  just before shock 2.4e+07  T_max 8.636e+07 K  T(mid-plane) 1.333e+07 K  rho_max 36.7
+z0 RAMSES 1st order, pressure fix beta=0.5           a=1.0057  T/T_an: far 1.04  just before shock 1.07  T_max 5.104e+03 K  T(mid-plane) 5.104e+03 K  rho_max 75.7
+z0 RAMSES MUSCL-Hancock, no fix                      a=1.0058  T/T_an: far -1.37e+07  just before shock -6.95e+06  T_max 8.811e+07 K  T(mid-plane) 1.369e+07 K  rho_max 43.1
+z0 RAMSES MUSCL-Hancock, pressure fix beta=0.5       a=1.0021  T/T_an: far 1.04  just before shock 1.03  T_max 5.971e+07 K  T(mid-plane) 1.293e+07 K  rho_max 25.3
+z0 RAMSES MUSCL-Hancock, pressure fix beta=0 (3D twins) a=1.0058  T/T_an: far 1.04  just before shock 2.62e+06  T_max 8.811e+07 K  T(mid-plane) 1.369e+07 K  rho_max 43.1
+z0 dyablo RK2, no fix                                a=1.0000  T/T_an: far 0.625  just before shock 9.91e+06  T_max 9.746e+07 K  T(mid-plane) 1.341e+07 K  rho_max 39.1
+z0 dyablo RK2, entropy eta=0.1 (Tep et al.)          a=1.0000  T/T_an: far 1.04  just before shock 1.09  T_max 9.088e+07 K  T(mid-plane) 1.342e+07 K  rho_max 38.9
+z0 dyablo RK2, entropy eta=1e-2                      a=1.0000  T/T_an: far 1.04  just before shock 1.09  T_max 9.702e+07 K  T(mid-plane) 1.343e+07 K  rho_max 39.0
+z0 dyablo RK2, entropy eta=3e-3                      a=1.0000  T/T_an: far 1.03  just before shock 1.09  T_max 9.760e+07 K  T(mid-plane) 1.342e+07 K  rho_max 39.0
+z0 dyablo RK2, entropy eta=0.1 + shock-aware beta=1  a=1.0000  T/T_an: far 1.04  just before shock 3.1  T_max 9.089e+07 K  T(mid-plane) 1.342e+07 K  rho_max 38.9
+z0 dyablo RK2, entropy eta=0.1 + shock-aware beta=0.5 a=1.0000  T/T_an: far 1.04  just before shock 11.1  T_max 9.089e+07 K  T(mid-plane) 1.342e+07 K  rho_max 38.9
+z0 dyablo RK2, entropy eta=0.1 + shock-aware beta=0.25 a=1.0000  T/T_an: far 1.04  just before shock 96.3  T_max 9.131e+07 K  T(mid-plane) 1.346e+07 K  rho_max 38.9
+z0 dyablo RK2, entropy eta=0.1 + shock-aware beta=0.1 a=1.0000  T/T_an: far 1.04  just before shock 9.26e+06  T_max 9.712e+07 K  T(mid-plane) 1.348e+07 K  rho_max 38.9
+z0 dyablo RK2, entropy eta=0.1 + shock-aware beta=0.02 a=1.0000  T/T_an: far 1.04  just before shock 9.91e+06  T_max 9.754e+07 K  T(mid-plane) 1.348e+07 K  rho_max 38.9
