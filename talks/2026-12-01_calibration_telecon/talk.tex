@@ -143,11 +143,11 @@ $\sqrt{n}$ $\epsilon$ + thermal FB (right, black): first run with $\xHII=0.96$ a
 \small
 \begin{tabular}{@{}p{0.27\linewidth}p{0.68\linewidth}@{}}
 \toprule
-constant $\epsilon_\mathrm{ff}\sim1$--3\% & Krumholz \& Tan 07, Krumholz+12; most cosmological runs (CoDa I--III, Agertz+13, \dots)\\
-turbulent: $\epsilon_\mathrm{ff}(\alpha_\mathrm{vir},\mathcal{M})$ & Padoan \& Nordlund 11, Hennebelle \& Chabrier 11, Federrath \& Klessen 12; used by Kimm+17, SPHINX (Rosdahl+18, 22), Kretschmer \& Teyssier 20\\
+constant $\epsilon_\mathrm{ff}$ & $\sim$1\% (Kennicutt--Schmidt: Krumholz \& Tan 07, Krumholz+12; CoDa I) up to 10\% in molecular gas (Agertz+13); most cosmological runs\\
+turbulent: $\epsilon_\mathrm{ff}(\alpha_\mathrm{vir},\mathcal{M})$ & Padoan \& Nordlund 11, Hennebelle \& Chabrier 11, Federrath \& Klessen 12; used by Kimm+17, Trebitsch+17, SPHINX (Rosdahl+18), Kretschmer \& Teyssier 20 (with a subgrid turbulence model)\\
 $\epsilon_\mathrm{ff}(\alpha_\mathrm{vir})$ & Semenov, Kravtsov \& Gnedin 16, 18\\
 SFE rising with density / $\Sigma$ & Grudi\'c+18 (cloud scale); feedback-free starbursts at high density, Dekel+23\\
-observed $\epsilon_\mathrm{ff}$ & 0.3--3\%, wide cloud-to-cloud scatter (Lee+16, Utomo+18)\\
+observed $\epsilon_\mathrm{ff}$ & galaxy medians 0.3--2.6\% (Utomo+18); large GMC-to-GMC dispersion (Lee+16)\\
 \textbf{REDS} & $0.03$--$0.1$, rising as $\sqrt{n}$: between ``constant'' and ``turbulent'', without $\sigma_\mathrm{turb}$\\
 \bottomrule
 \end{tabular}
@@ -217,17 +217,14 @@ SN energy: $\eta_\mathrm{SN}=0.2$, $10^{51}$\,erg per $M_\mathrm{SNII}$ of stars
 \begin{columns}[T]
 \column{0.55\textwidth}
 \small
-MEGATRON (RAMSES-RTZ, $\sim$5\,pc zooms; Katz+24, Choustikov+26): the model with the \emph{fewest} galaxies (high $\epsilon_\mathrm{ff}$ in lower-density gas + hypernovae) reionizes \emph{fastest}.
+MEGATRON (RAMSES-RTZ, $\sim$5\,pc zooms; model: Katz+24; LyC + reionization: Choustikov+26): the model with the \emph{fewest} UV-bright galaxies ($\epsilon_\mathrm{ff}=100\%$ + hypernovae) reionizes \emph{fastest} (volume almost ionized at $z\sim8.5$, vs 1/3 for ``Efficient'').
 
 \medskip
 \textbf{MEGATREND:} stronger SN feedback $\Rightarrow$
 \begin{center}
 \colorbox{good!15}{fewer stars \ $+$ \ higher $\fesc$ \ $+$ \ higher $\xHII$}
 \end{center}
-Works only if $\fesc$ rises faster than $1/M_*$:
-\[
-s\equiv\frac{d\log\fesc}{d\log M_*}<-1 .
-\]
+Works only if $\fesc$ rises faster than $1/M_*$: $s\equiv d\log\fesc/d\log M_*<-1$.
 \begin{itemize}
 \item \textbf{partial} trend: $s<0$ ($\fesc$ anticorrelated with $M_*$), but more stars still win on $\xHII$;
 \item \textbf{full} trend: $s<-1$, $\xHII$ rises as $M_*$ falls.
@@ -265,7 +262,7 @@ REDS snx4 / snx10 & $0.8$ / $2\times10^{50}$ & $t_\mathrm{SNII}$\\
 \end{tabular}
 
 \smallskip
-REDS base: $\eta=0.2$, $M_\mathrm{SNII}=10$\,M$_\odot$. snx2 $\approx$ MEGATRON Bursty ($5\times10^{51}$\,erg per SN), of the order of SPHINX's boosted SN rate.
+REDS base: $\eta=0.2$, $M_\mathrm{SNII}=10$\,M$_\odot$. snx2 $\approx$ MEGATRON Bursty ($5\times$ SN energy) and \emph{identical} to SPHINX's calibrated boost ($\eta=0.2$, $m_\mathrm{SN}=5$\,M$_\odot$: 4 SNe per 100\,M$_\odot$, Rosdahl+18), which SPHINX spreads over 50\,Myr.
 \column{0.48\textwidth}
 \textbf{BPASS v2.2.1 binary, Kroupa, $Z=0.001$: $M_\mathrm{max}$ 100 $\to$ 300} (as MEGATRON)
 \begin{itemize}
@@ -429,7 +426,7 @@ $c_\mathrm{red}$ enters transport, RT time step and chemistry consistently.
 \begin{itemize}
 \item Galaxies: $M_*$ changes by $<7\%$; $\fesc(M_h)$ shape unchanged.
 \item Escaping photons: ratio 0.74--1.14, no trend.
-\item \alert{End of reionization $\Delta z\approx0.4$--0.5 earlier} at 0.1$c$ in both codes: I-fronts in the low-density IGM are slowed at 0.01$c$ (Ocvirk+19, Deparis+19). $\Gamma(z=5)$: 0.6\,dex higher.
+\item \alert{End of reionization $\Delta z\approx0.4$--0.5 earlier} at 0.1$c$ in both codes: I-fronts in low-density, late-reionizing regions are slowed at reduced $c$ (Deparis+19). Post-overlap $x_\mathrm{HI}$ scales $\sim1/c_\mathrm{red}$ (Ocvirk+19): $\Gamma(z=5)$ 0.6\,dex higher.
 \item dyablo $\fesc$ gain: stars $<3$\,Myr (front breakout from the birth region).
 \end{itemize}
 Affordable with RT subcycling $f=1$ (85 node-h, 4\,cMpc/h).
@@ -488,7 +485,7 @@ Affordable with RT subcycling $f=1$ (85 node-h, 4\,cMpc/h).
 \begin{frame}{Open questions (for discussion)}
 \begin{enumerate}
 \item \textbf{$\fesc(M_h)$ too flat.} 0.5 $\to$ 0.05--0.09 from $10^8$ to $10^{10}$\,M$_\odot$ (8\,cMpc/h slightly steeper). What sets the mass dependence in SPHINX / MEGATRON? Is it reachable at 150\,pc, where the birth cloud is one cell?
-\item \textbf{$\Gamma$ 1\,dex and $\tau_e$ 0.012 low, while $\xHII(z)$ is fine.} Post-overlap emissivity, mean free path / LLS, clumping, or $c_\mathrm{red}$ (0.1$c$ raises $\Gamma$ by 0.6\,dex)?
+\item \textbf{$\Gamma$ 1\,dex and $\tau_e$ 0.012 low, while $\xHII(z)$ is fine.} Post-overlap emissivity, mean free path / LLS, clumping, or $c_\mathrm{red}$ (post-overlap $x_\mathrm{HI}\propto1/c_\mathrm{red}$, Ocvirk+19; 0.1$c$ raises $\Gamma$ by 0.6\,dex)?
 \item \textbf{Bursty SF traps photons} at our resolution ($\fesc$ 1--7\%). Physical, or a resolution artefact? Would pre-SN feedback (radiation pressure, winds) change the A/B picture?
 \item \textbf{Massive halos in 8\,cMpc/h:} too much SF at $z=7$--10 and low $\fesc$. Weaker SF in big halos? Which lever?
 \item \textbf{$t_\mathrm{SNII}$, SN energy as effective parameters:} acceptable for a reionization calibration?
