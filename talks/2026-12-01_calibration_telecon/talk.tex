@@ -91,26 +91,27 @@ FoF $b=0.15$; stars within $R_{200}$.
 
 %---------------------------------------------------------------
 \begin{frame}{The original failure: galaxies \emph{or} reionization, not both}
+\centering
+\includegraphics[width=0.32\linewidth]{figs/fail2_csfrd.png}\hfill
+\includegraphics[width=0.32\linewidth]{figs/fail2_uvlf_z5.png}\hfill
+\includegraphics[width=0.32\linewidth]{figs/fail2_xhii.png}
 \begin{columns}[T]
-\column{0.3\textwidth}
-\includegraphics[width=\linewidth]{figs/fail_cf_csfrd.png}\\
-\includegraphics[width=\linewidth]{figs/fail_cf_xhii.png}
-\column{0.3\textwidth}
-\includegraphics[width=\linewidth]{figs/fail_h2_csfrd.png}\\
-\includegraphics[width=\linewidth]{figs/fail_h2_xhii.png}
-\column{0.38\textwidth}
+\column{0.5\textwidth}
 \footnotesize
-\textbf{Constant $\epsilon$} ($\dot\rho_*=\epsilon\,\rho/t_\mathrm{ff}$ above $n_\mathrm{th}=0.1$\,cm$^{-3}$):
+\textbf{Constant $\epsilon$} ($\dot\rho_*=\epsilon\,\rho/t_\mathrm{ff}$ above $n_\mathrm{th}=0.1$\,cm$^{-3}$), production hydro, $M_\mathrm{max}$ 100:
 \begin{itemize}
-\item $\epsilon=0.03$, mech FB, 2--3$\times$ SN (left): \alert{on the Bouwens CSFRD}, but $\xHII(z=5)=0.1$--0.2.
-\item $\epsilon=0.01$, thermal, dyablo = RAMSES (right): CSFRD \alert{0.5\,dex too high}, still $\xHII(z=5)=0.3$--0.4. Global $\fesc=0.5\%$.
+\item $\epsilon=0.03$, mech 2$\times$ SN (blue): \alert{on Bouwens CSFRD and UV LF}, but $\xHII(z=5)=0.30$ (global $\fesc$ 0.023).
+\item $\epsilon=0.01$, thermal (black): CSFRD \alert{0.5\,dex too high}, still $\xHII=0.31$ ($\fesc$ 0.006).
 \end{itemize}
-Tune on the galaxies $\Rightarrow$ late reionization; reionize $\Rightarrow$ too many stars.
-
-\medskip
-$\sqrt{n}$ $\epsilon$ + thermal FB (right, black): first run with $\xHII=0.96$ at $z=5$, but still 0.5\,dex too many stars.
+\column{0.48\textwidth}
+\footnotesize
+\begin{itemize}
+\item $\sqrt{n}$ + thermal (orange): first run with $\xHII=0.96$, but 5$\times$ the fiducial's stars.
+\item Tune on the galaxies $\Rightarrow$ late reionization; reionize $\Rightarrow$ too many stars.
+\item Fiducial (red): on the galaxy data \emph{and} $\xHII=0.96$.
+\end{itemize}
 \end{columns}
-\src{Left: compare\_cf\_z5 (1st-order hydro era). Right: compare\_h2\_z5 (production hydro).}
+\src{z = 5, 4 cMpc/h, t$_\mathrm{SNII}$ 10\,Myr (runs/reio\_v2/talk\_20261201/fail\_h2\_z5). Same picture in the 1st-order era (comparisons/compare\_cf\_z5).}
 \end{frame}
 
 %---------------------------------------------------------------
@@ -390,19 +391,35 @@ $\xHII$ $\times1.8$--2 at all $z$ (0.41 vs 0.23 at $z=5$); $\fesc$ also higher (
 
 \begin{frame}{Where the MEGATREND did show up: across recipe choices}
 \begin{columns}[T]
-\column{0.56\textwidth}
+\column{0.5\textwidth}
 \includegraphics[width=\linewidth]{figs/path_xhii.png}
-\column{0.42\textwidth}
-\small
-Steps that gave \alert{fewer stars and more ionization}:
+\column{0.49\textwidth}
+\scriptsize
+$z=5$, production hydro, 4\,cMpc/h:
+
+\smallskip
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+recipe & $M_*$ & $\fesc$ & $\dot N_\mathrm{esc}$ & $\xHII$\\
+ & [$10^9$\,M$_\odot$] & & [$10^{52}$/s] & \\
+\midrule
+const 0.01, thermal & 11.0 & 0.006 & 6.0 & 0.31\\
+const 0.03, mech 2$\times$ & 1.81 & 0.023 & 5.0 & 0.30\\
+$\sqrt{n}$, thermal & 6.98 & 0.035 & 34.5 & 0.96\\
+$\sqrt{n}$, mech 2$\times$ & 1.19 & 0.052 & 7.6 & 0.44\\
+\textbf{+ $M_\mathrm{max}$ 300 (fiducial)} & \textbf{1.38} & \textbf{0.061} & \textbf{16.9} & \textbf{0.96}\\
+\bottomrule
+\end{tabular}
+
+\smallskip
 \begin{itemize}
-\item 1st-order $\to$ production hydro: $-16\%$ stars, global $\fesc\times2.2$ (HI broken into clumps, clear sightlines).
-\item thermal + $M_\mathrm{max}$100 $\to$ mech + $M_\mathrm{max}$300: at $z=8.1$, $3.4\times$ fewer stars and higher $\xHII$.
-\item constant $\to$ $\sqrt{n}$ $\epsilon$: $0.77\times$ the stars, $\xHII$ 0.88 $\to$ 0.96.
+\item \alert{const $\to$ $\sqrt{n}$} (mech 2$\times$): $0.66\times$ the stars, $\fesc\times2.3$, $\xHII$ 0.30 $\to$ 0.44: a \emph{full} MEGATREND step.
+\item \alert{$M_\mathrm{max}$ 100 $\to$ 300} (SSP): $\times2.2$ escaping photons at $\sim$same $M_*$.
+\item 1st order $\to$ production hydro: $\fesc\times2.2$ at $-16\%$ stars.
+\item Fiducial vs $\sqrt{n}$ thermal: same $\xHII(z)$ with \textbf{5$\times$ fewer stars}.
 \end{itemize}
-Fiducial vs the first run that reionized ($\sqrt{n}$, thermal, $M_\mathrm{max}$100): same $\xHII(z)$ with \textbf{5$\times$ fewer stars} (1.4 vs $7.0\times10^9$\,M$_\odot$).
 \end{columns}
-\src{tables/averages. Two curves stop at $z\approx7.3$ (dashboard history); their $z=5$ values from the run index.}
+\src{tables/averages; photon budgets runs/reio\_v2/talk\_20261201/fail\_budget\_z5.txt.}
 \end{frame}
 
 %---------------------------------------------------------------

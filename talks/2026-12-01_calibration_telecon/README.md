@@ -25,3 +25,4 @@ Numbers come from `JOURNAL.md`, `FIDUCIAL_SETUP.md` and the `comparisons/` sets.
 | **new** `maps_fb_halo*`, `maps_fb_summary.txt` | `scripts/halo_maps_fb.py` (copy of `halo_porosity_maps.py`): fiducial vs thermal twin, same halos, z = 7.33 (AT=0.12, HALOS=0,1,5,20); sky maps on -3..0 |
 | **new** `hydro_mech_halo2`, `hydro_th_halo2` | crops of `maps/porosity_z9/halo_porosity_2.png` (1st order vs production hydro, z = 9) |
 | **new** `detect_stamps_z6.69` | `scripts/detect_stamps.py` (copy of boxC_lf_postproc `halo_maps.py`, slide layout): `--logm 10.25 10.5 99 --surveys JADES` on `boxC_iter0070666.npz` |
+| **new** `fail2_*` | production-hydro failure set at z = 5 (`scripts/after_dash.sh`: compare_dashboard of const 0.01 thermal, const 0.03 mech 2x, sqrt(n) thermal, sqrt(n) mech 2x, fiducial); budgets in `figs/fail_budget_z5.txt` |
