@@ -564,10 +564,11 @@ $\Rightarrow$ the bright-end excess of the intrinsic LF moves onto the data once
 \textbf{Cost at 8\,cMpc/h, 0.1$c$:} dyablo $\sim$550--750 node-h; RAMSES-RT estimate 1150--1700 (CPU only; 4\,cMpc/h measured: 85 vs 144 node-h on 8 nodes).
 \end{frame}
 
-\begin{frame}{Cost: 64\,cMpc/h to $z=5$ at box C resolution, 0.1$c$}
+\begin{frame}{Cost: 64\,cMpc/h to $z=5$ at box C resolution, 0.1$c$, on 8192 nodes}
 \footnotesize
-$512\times$ the volume of box C $\Rightarrow$ $\sim512\times$ the cells (quasi-Lagrangian refinement). Same cells per GPU: box C on 8 nodes $\to$ \textbf{4096 nodes} (32768 GPUs $=8^5$, MG-friendly).
-\centerline{node-h $=$ 650 (box C 0.1$c$, 8 nodes) $\times\,512\times S_\mathrm{steps}\times W_\mathrm{step}$}
+$512\times$ the volume of box C $\Rightarrow$ $\sim512\times$ the cells (quasi-Lagrangian refinement). \textbf{8192 nodes} = 65536 GPUs: half the cells per GPU of box C on 8 nodes; MG on 32768 GPUs ($8^5$), everything else on 65536.
+
+\centerline{node-h $=$ 650 (box C 0.1$c$, 8 nodes) $\times\,512\times S_\mathrm{steps}\times W_\mathrm{step}\times X_{8192}$}
 \begin{columns}[T]
 \column{0.55\textwidth}
 \footnotesize
@@ -576,21 +577,23 @@ $512\times$ the volume of box C $\Rightarrow$ $\sim512\times$ the cells (quasi-L
  & optimistic & central & pessimistic\\
 \midrule
 $S_\mathrm{steps}$, 8$\to$64\,cMpc/h & $1.3^3=2.2$ & $1.5^3=3.4$ & $2^3=8$\\
-$W_\mathrm{step}$, 8$\to$4096 nodes & 1.9 & 2.2 & 2.5\\
+$W_\mathrm{step}$, weak scaling & 1.9 & 2.2 & 2.5\\
+$X_{8192}$, half load per GPU & 1.25 & 1.25 & 1.25\\
 \midrule
-\textbf{node-h} & \textbf{1.4\,M} & \textbf{2.5\,M} & \textbf{6.7\,M}\\
-wall-clock on 4096 nodes & 14\,d & 25\,d & 68\,d\\
+\textbf{node-h} & \textbf{1.7\,M} & \textbf{3.1\,M} & \textbf{8.3\,M}\\
+\textbf{wall-clock on 8192 nodes} & \textbf{9\,d} & \textbf{16\,d} & \textbf{42\,d}\\
 \bottomrule
 \end{tabular}
 
 \smallskip
-With $f=0.25$ instead of 1: $\times2.6$. 8192 nodes (MG on 32768 GPUs, rest on 65536): $\sim+20\%$ node-h for $\sim0.6\times$ the wall-clock.
+4096 nodes instead: $0.8\times$ the node-h (1.4 / 2.5 / 6.7\,M), $1.6\times$ the wall-clock (14 / 25 / 68\,d). With $f=0.25$ instead of 1: $\times2.6$.
 \column{0.43\textwidth}
 \scriptsize
 \begin{itemize}
 \item \textbf{Base:} box C 0.1$c$ projected 550--750 node-h (running, $z\approx10.8$; same pace as box C 0.01$c$, 392 node-h).
 \item \textbf{$S_\mathrm{steps}$} is the big unknown: global time step set by the hottest SN cells anywhere in the box. 4$\to$8\,cMpc/h measured $1.5\times$ (0.01$c$, full run) and $2.5\times$ (0.1$c$, $f=1$, to $z\approx11$); expected to saturate with box size.
 \item \textbf{$W_\mathrm{step}$:} pure-DM weak scaling 8$\to$4096 nodes $4.3\times$ per step; gravity is 20--25\% of our loop, the rest is neighbour-only.
+\item \textbf{$X_{8192}$:} MG time unchanged (same 32768 GPUs), the rest $\sim2\times$ faster: step time $\times0.62$, node-h $\times1.25$ (more if the non-MG part scales worse than ideal).
 \item Per-level time steps would remove most of $S_\mathrm{steps}$ (major development).
 \end{itemize}
 \end{columns}
