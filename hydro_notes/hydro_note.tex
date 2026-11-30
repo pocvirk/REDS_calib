@@ -1,0 +1,512 @@
+% Technical note: dyablo hydro configuration for the REDS runs (1st order -> SSP-RK2; pressure fix / dual energy).
+% Build: pdflatex hydro_note.tex (twice). Figures in figs/, setups and analysis scripts in scripts/.
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+
+\definecolor{codebg}{RGB}{247,247,247}
+\definecolor{cmt}{RGB}{90,120,90}
+\lstset{basicstyle=\ttfamily\scriptsize, backgroundcolor=\color{codebg}, frame=single, rulecolor=\color{black!20},
+  breaklines=true, columns=fullflexible, keepspaces=true, commentstyle=\color{cmt}, keywordstyle=\color{blue!60!black},
+  numbers=left, numberstyle=\tiny\color{gray}, xleftmargin=1.5em, showstringspaces=false}
+\lstdefinelanguage{ini}{morecomment=[l]{;}, morecomment=[l]{\#}}
+\usepackage{url}
+\makeatletter\g@addto@macro{\UrlBreaks}{\do\_\do\/\do\.\do\=}\makeatother
+\DeclareUrlCommand\code{\urlstyle{tt}}
+\newcommand{\codex}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\xHII}{x_\mathrm{HII}}
+\newcommand{\fesc}{f_\mathrm{esc}}
+
+\title{\textbf{dyablo hydrodynamics for the REDS reionization runs}\\[2pt]
+\large From the first-order example setup to SSP-RK2, and what we did with the pressure fix}
+\author{Pierre Ocvirk\\\small technical note for Dominique Aubert and Kerwann Tep}
+\date{30 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For the REDS calibration runs we moved the dyablo hydro from the first-order configuration of the cosmological RT example
+(\code{HydroUpdate_euler_ion}, no slopes) to the SSP-RK2 scheme with minmod slopes already in dyablo, which we paired with
+the ionised-fraction advection needed for RT (\code{HydroUpdate_RK2_ion}). We also changed how coarsening treats the
+internal energy, the refinement criterion, the IC pressure floor, and added Compton coupling. We were not completely sure
+which dual-energy treatment is intended for production cosmological runs, so we tried the options we could think of
+(RAMSES-style pressure fix, Enzo-style ratio, the entropy switch of Tep et al.), cross-checking against RAMSES, and settled on
+\emph{no dual-energy switch}, only an adiabatic fallback where the pressure goes negative. This note shows exactly which
+lines differ, why we made each choice, and the idealised tests behind it (Sedov--Taylor, Zel'dovich pancake at rest and
+boosted, adiabatic cosmological twin, single SN). In the reionization runs, the change of scheme alone raises the global
+escape fraction by $\sim2$--5 at $z=9$ and $2.2\times$ at $z=5$ at almost the same stellar mass.
+Everything is open to discussion: if there is a preferred configuration or implementation on your side, we will happily
+switch to it and rerun the tests.
+\end{abstract}
+
+\section{How we got here}
+Our runs started from \code{settings/cosmo/star_cosmo_rt.ini}, which uses
+\begin{lstlisting}[language=ini,numbers=none]
+[hydro]
+slope_enabled = false
+update        = HydroUpdate_euler_ion     ; piecewise constant + forward Euler: first order in space and time
+\end{lstlisting}
+The other cosmological examples use \code{HydroUpdate_RK2} (Zel'dovich setups) or \code{HydroUpdate_euler_ion} with
+\code{slope_enabled = true} (Str\"omgren / Iliev tests). When our first calibration runs reionized much later than RAMSES-RT
+runs from the same initial conditions, we compared the two codes systematically. I let the coding assistant I work with
+(Claude Code) compare notes with the RAMSES implementation, which is a natural reference: both codes use a Godunov/HLLC
+total-energy scheme on an octree, and RAMSES-RT twins from the same ICs are our cross-check for every physics module.
+The comparison pointed at the hydro order and at the dual-energy question, hence this note.
+
+All code changes are on \url{https://github.com/pocvirk/dyablo}, branch \code{REDS_hydro} (built on \code{cosmo_reio_mg_H_He}
+\code{46c74bef}); the hydro-relevant commits are listed in Appendix~\ref{app:commits}. The production runs use the build of
+commit \code{fd85b1e9}.
+
+\section{The two configurations}
+Table~\ref{tab:ini} is the complete ini difference between our first-order runs (e.g.\ \code{cf_eps0.03_mech_snx2}) and the
+production runs (\code{h2_eps0.03_mech_snx2}, and the fiducial model); nothing else differs.
+
+\begin{table}[h]
+\centering\small
+\caption{Hydro-related ini keys, first-order runs vs production. Everything else in the ini is identical.}
+\label{tab:ini}
+\begin{tabular}{@{}llll@{}}
+\toprule
+section & key & first order (example setup) & production \\
+\midrule
+\code{[hydro]} & \code{update} & \code{HydroUpdate_euler_ion} & \code{HydroUpdate_RK2_ion} \\
+ & \code{slope_enabled} & \code{false} & \code{true} (minmod; RK2 always uses slopes) \\
+ & \code{smallp} & \code{1e-43} & \code{1e-50} \\
+ & \code{negative_p_fallback} & -- (floor at \code{smallp}) & \code{adiabat} \\
+\code{[amr]} & \code{remap} & \code{MapUserData_mean} (default) & \code{MapUserData_mean_eint} \\
+ & \code{mass_refine_ramses} & -- (\code{false}) & \code{true} \\
+\code{[rad]} & \code{compton} & -- (\code{false}) & \code{true} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\noindent Also required (already true in both): $2^{\rm ndim}\times$\code{mass_coarsen_factor} $<$ \code{mass_refine_factor}
+(we use 16 / 0.9), otherwise cells refine and coarsen on alternate steps (Sect.~\ref{sec:remap}).
+
+\section{The schemes in the code}
+\subsection{First order and ``Euler + slopes'': \codex{Hyperbolic_euler.h}}
+\code{HydroUpdate_euler_ion} is \code{Hyperbolic_euler<HyperbolicPolicy_HydroIon>}. With \code{slope_enabled = false} the
+reconstruction returns a zero slope, so the face states are the cell averages (piecewise constant), and the update is a single
+forward-Euler step:
+\begin{lstlisting}[language=C++,firstnumber=200,title={\scriptsize\texttt{core/src/hyperbolic/scheme/Hyperbolic\_euler.h} (upstream, unchanged)}]
+        auto get_slope = [&](int level_diff_L, int level_diff_R, const CellIndex &iCell_Qpatch, ComponentIndex3D dir)
+        {
+          if(!slope_enabled)
+            return PrimState{};                 // first order: zero slope, face state = cell average
+          ...
+          PrimState slope = policy.compute_slope( qL, qC, qR, dL, dR);   // minmod (below)
+          return slope;
+        }; // get_slope
+        ...
+            PrimState qC = qC0 - 0.5 * slope_C;  // left face state (no half-step predictor)
+\end{lstlisting}
+With \code{slope_enabled = true} the same scheme becomes MUSCL in space but stays forward Euler in time, without the
+Hancock half-step predictor: second order in space only. At \code{hydro_cfl = 0.8} it is beyond its stability limit, and we
+saw it as negative-pressure resets (335 in the 1D pancake, $\sim7000$ per step in a 3D box). We did not use it in production.
+
+\subsection{SSP-RK2: \codex{Hyperbolic_RK2.h}}
+The two-stage strong-stability-preserving Runge--Kutta scheme was already in dyablo (\code{HydroUpdate_RK2}, used by the
+Zel'dovich examples):
+\[
+U^* = U^n + \Delta t\,L(U^n),\qquad U^{n+1} = \tfrac12\left[U^n + U^* + \Delta t\,L(U^*)\right],
+\]
+where $L$ is the flux divergence with minmod-limited piecewise-linear face states (every stage reconstructs slopes):
+\begin{lstlisting}[language=C++,firstnumber=52,title={\scriptsize\texttt{core/src/hyperbolic/scheme/Hyperbolic\_RK2.h}: \texttt{update()} (upstream; line 84 changed, see below)}]
+  void update( UserData& U, ScalarSimulationData& scalar_data )
+  {
+    real_t dt = scalar_data.get<real_t>("dt");
+    ...
+    auto Ustar = foreach_cell.allocate_ghosted_array("U*",  State_traits<ConsState>::nvars);
+    real_t old_t = scalar_data.get<real_t>("time");
+    update_once(Uin, Ustar, dt, true, scalar_data);     // U* = U^n + dt L(U^n)
+    scalar_data.set("time", old_t+dt);
+    update_once(Ustar, Uout, dt, false, scalar_data);   // U** = U* + dt L(U*)
+    scalar_data.set("time", old_t);
+    foreach_cell.foreach_cell( "Hyperbolic_RK2::resetting_ghosts", Uout.getShape(),
+      KOKKOS_LAMBDA(const CellIndex &iCell)
+    {
+      auto u0 = policy.getConsState(Uin,  iCell);
+      auto u1 = policy.getConsState(Uout, iCell);
+      auto uout = 0.5*(u0+u1);                          // U^{n+1} = (U^n + U**)/2
+      if constexpr ( Policy::has_postProcess() )
+        uout = policy.postProcess( uout, u0 );         // was: postProcess( uout )
+      policy.setConsState(Uout, iCell, uout);
+    });
+\end{lstlisting}
+\begin{lstlisting}[language=C++,firstnumber=55,title={\scriptsize\texttt{core/src/hyperbolic/policy/HyperbolicPolicy\_Slope.h}: minmod (upstream, unchanged)}]
+  PrimState compute_slope( PrimState qL, PrimState qC, PrimState qR, real_t dL, real_t dR) const
+  {
+    auto dqp = (qR - qC) * (1/dR);
+    auto dqm = (qC - qL) * (1/dL);
+    PrimState slope{};
+    state_foreach_var([](real_t& res, real_t dvp, real_t dvm) {
+      if (dvp * dvm <= 0.0)
+        res = 0.0;
+      else
+        res = fabs(dvp) > fabs(dvm) ? dvm : dvp;
+    }, slope, dqp, dqm);
+    return slope;
+  }
+\end{lstlisting}
+
+\paragraph{What we changed (3 small additions).}
+\textbf{(a)} The RK2 scheme with the ionised-fraction policy (rho\_HII advected with the mass flux, needed by the RT): a
+registration only, no new numerics.
+\begin{lstlisting}[language=C++,firstnumber=21,title={\scriptsize\texttt{core/src/hyperbolic/HydroUpdate\_RK2.cpp} (added, commit \texttt{f2373e30})}]
+namespace dyablo{
+/// SSP-RK2 (+ minmod slopes) with rho_HII advected: second order in space and time version of HydroUpdate_euler_ion
+class HydroUpdate_RK2_ion
+  : public Hyperbolic_RK2<HyperbolicPolicy_HydroIon>
+{
+public:
+  using Hyperbolic_RK2<HyperbolicPolicy_HydroIon>::Hyperbolic_RK2;
+};
+} //namespace dyablo
+FACTORY_REGISTER( dyablo::HyperbolicUpdateFactory, dyablo::HydroUpdate_RK2_ion, "HydroUpdate_RK2_ion")
+\end{lstlisting}
+\textbf{(b)} Post-processing (positivity floors, and any dual-energy correction) of the intermediate state $U^*$, not only of
+the final average, so that stage 2 starts from a physical state, as usual for SSP-RK. Before, an entropy switch, for example,
+saw truncation-error pressures in stage 2.
+\begin{lstlisting}[language=C++,firstnumber=313,title={\scriptsize\texttt{Hyperbolic\_RK2.h}, end of \texttt{update\_once()} (added, \texttt{f2373e30}, \texttt{f2bf5a04})}]
+    // Intermediate stage (sync_Uout = first stage): apply the policy post-processing (floors, dual-energy correction) to U*
+    // as well, so that the second stage starts from a physical state (standard for SSP-RK).
+    if constexpr ( Policy::has_postProcess() )
+    {
+      if (sync_Uout)
+      {
+        const Policy policy_pp( this->policy_params, scalar_data );
+        foreach_cell.foreach_cell( "Hyperbolic_RK2::postProcess_stage1", Uout.getShape(),
+          KOKKOS_LAMBDA(const CellIndex &iCell)
+        {
+          policy_pp.setConsState( Uout, iCell, policy_pp.postProcess( policy_pp.getConsState(Uout, iCell), policy_pp.getConsState(Uin, iCell) ) );
+        });
+        policy_pp.countWarnings("RK2 stage 1");
+      }
+    }
+\end{lstlisting}
+\textbf{(c)} Negative-pressure fallback. Upstream, a negative pressure is reset to \code{smallp}. With
+\code{[hydro] negative_p_fallback = adiabat} we use instead the adiabatic compression of the cell's own gas,
+$p = p_0(\rho/\rho_0)^\gamma$ from its start-of-step state; it only acts where $p<0$, so it is not a dual-energy switch.
+It is the cheap analogue of RAMSES \code{pressure_fix} with \code{beta_fix = 0} (Sect.~\ref{sec:pf}).
+\begin{lstlisting}[language=C++,firstnumber=264,title={\scriptsize\texttt{core/src/hyperbolic/policy/HyperbolicPolicy\_HydroIon.h} (upstream floor, then the added fallback, \texttt{f2bf5a04})}]
+  ConsState postProcess( const ConsState &u ) const              // upstream behaviour (default)
+  {
+    PrimState q = this->consToPrim(u);
+    if (q.rho < 0.0) { this->negative_rho_count()++; q.rho = smallr; }
+    if (q.p < 0.0)   { Kokkos::atomic_inc(&this->negative_p_count()); q.p = smallp; }
+    q.x = FMIN( FMAX( q.x, 0.0 ), 1.0 );
+    return this->primToCons(q);
+  }
+  ...
+  ConsState postProcess( const ConsState &u, const ConsState &u0 ) const   // u0 = cell state at the start of the step
+  {
+    if (!p_fallback_adiabat)
+      return postProcess(u);
+    PrimState q = this->consToPrim(u);
+    if (q.rho < 0.0) { this->negative_rho_count()++; q.rho = smallr; }
+    if (q.p < 0.0) {
+      const PrimState q0 = this->consToPrim(u0);
+      const bool ok = q0.p > 0.0 && q0.rho > 0.0;
+      q.p = ok ? q0.p*Kokkos::pow(q.rho/q0.rho, gamma0) : smallp;
+      if (ok) Kokkos::atomic_inc(&this->p_fallback_count()); else Kokkos::atomic_inc(&this->negative_p_count());
+    }
+    q.x = FMIN( FMAX( q.x, 0.0 ), 1.0 );
+    return this->primToCons(q);
+  }
+\end{lstlisting}
+The upstream log line ``Negative pressure detected'' counts only the final average; with the per-stage counters we found
+that most events happen in stage 1 ($\sim2\times10^4$ cells per step at $z=9$ in the adiabatic twin, $0.05\%$ of the mass,
+in voids).
+
+\section{The other ingredients}
+\subsection{Coarsening that conserves internal energy (\codex{MapUserData_mean_eint})}\label{sec:remap}
+\code{MapUserData_mean} averages $e_{\rm tot}$ over the 8 children. The children's velocity spread
+$\frac12\sum m_i (v_i-\bar v)^2$ then becomes heat. This is negligible in warm gas but dominant in cold supersonic flows
+(in the pancake pre-shock gas $e_{\rm int}/e_{\rm tot}\sim10^{-10}$: coarsening heated it to $10^5\times$ the adiabat). As in
+RAMSES (\code{interpol_var = 1}, \code{hydro/upload_fine.f90}) we average $e_{\rm int}$ and rebuild $e_{\rm tot}$ from the
+mean momentum; the dropped kinetic energy is what RAMSES drops too.
+\begin{lstlisting}[language=C++,firstnumber=81,title={\scriptsize\texttt{core/src/amr/MapUserData\_mean\_eint.cpp} (new file, \texttt{f2373e30}), coarsening branch}]
+        int nsubcells = (ndim-1) * 2 * 2;
+        real_t e_int = 0;
+        foreach_sibling_scattered( ndim, iCell_Uin, lmesh, [&](const CellIndex& iCell_Uin_n)
+        {
+          for(int ivar=0; ivar<nbfields; ivar++)
+            Uout.at_ivar( iCell_Uout, ivar ) += Uin.at_ivar( iCell_Uin_n, ivar ) / nsubcells;   // as MapUserData_mean
+          if (eint) {
+            const real_t r = Uin.at_ivar(iCell_Uin_n, irho);
+            const real_t mu = Uin.at_ivar(iCell_Uin_n, iu), mv = Uin.at_ivar(iCell_Uin_n, iv), mw = Uin.at_ivar(iCell_Uin_n, iw);
+            e_int += ( Uin.at_ivar(iCell_Uin_n, ie) - 0.5*(mu*mu + mv*mv + mw*mw)/r ) / nsubcells;
+          }
+        });
+        if (eint) {                                         // e_tot = <e_int> + 1/2 <rho u>^2 / <rho>
+          const real_t r = Uout.at_ivar(iCell_Uout, irho);
+          const real_t mu = Uout.at_ivar(iCell_Uout, iu), mv = Uout.at_ivar(iCell_Uout, iv), mw = Uout.at_ivar(iCell_Uout, iw);
+          Uout.at_ivar(iCell_Uout, ie) = e_int + 0.5*(mu*mu + mv*mv + mw*mw)/r;
+        }
+\end{lstlisting}
+If $2^{\rm ndim}\times$\code{mass_coarsen_factor} $\geq$ \code{mass_refine_factor}, a just-refined cell can satisfy the
+coarsening criterion immediately: the mesh flickers and the coarsening heat is applied every other step.
+
+\subsection{Refinement criterion (\codex{mass_refine_ramses})}
+The default \code{RefineCondition_mass} compares the total (gas+DM) cell mass with the threshold. RAMSES counts DM and gas each
+in units of their own mean coarse-cell mass (\code{pm/rho_fine.f90}, \code{flag_utils.f90}). With gas tracing DM this refines
+at half the overdensity; collapsed gas weighs $1/f_b$ more. Without it we had $\sim2\times$ lower core densities in
+$3\times10^7$--$10^8$\,M$_\odot$ halos and $\sim2\times$ fewer star-forming ones than RAMSES.
+\begin{lstlisting}[language=C++,numbers=none,title={\scriptsize\texttt{core/src/refine\_condition/RefineCondition\_mass.cpp} (\texttt{4f86bdd3})}]
+    real_t local_mass = Uin.at(iCell, Irho) * vol;                 // total (gas + DM) density field
+    if( ramses )
+    {
+      const real_t m_gas = Uin.at(iCell, Igas) * vol;
+      local_mass = (local_mass - m_gas)/(1 - fb) + m_gas/fb;       // N_DM + M_gas/mass_sph, in mean-cell units
+    }
+\end{lstlisting}
+
+\subsection{IC pressure floor and Compton coupling}
+\code{smallp = 1e-43} (code units) floors the grafic IC pressure at $z=100$: the ICs become uniform-pressure, $T$ is 2$\times$
+too high and $\propto1/\delta$ (280\,K$/\delta$ instead of 139\,K). \code{1e-50} leaves the ICs alone. Compton heating/cooling
+by the CMB was not in the chemistry; we added the RAMSES-RT rate (\code{7b0f0215}, 12 lines in
+\code{SourceUpdate_Ionization_Chem_Ramses.cpp}). Without it the IGM is colder than in RAMSES-RT at $z>20$.
+
+\section{The pressure fix and dual energy: what we tried}\label{sec:pf}
+Total-energy schemes compute $e_{\rm int}=e_{\rm tot}-e_{\rm kin}$ as a small difference of large numbers in cold, highly
+supersonic flows. RAMSES and Enzo carry a second internal-energy estimate and switch to it where the conservative one is
+unreliable; Tep et al.\ (Appendix A) use an advected entropy. We were not sure which of these is intended for dyablo production
+runs, so we implemented the three options side by side to compare them (policy \code{HyperbolicPolicy_HydroIonPF}, updates
+\code{HydroUpdate_euler_ion_pf} / \code{HydroUpdate_RK2_ion_pf}, commits \code{f2373e30}, \code{f2bf5a04}).
+
+\paragraph{RAMSES reference.} RAMSES accumulates $e_{\rm prim}$ (\code{enew}: internal-energy fluxes and the
+$-(\gamma-1)e\,\nabla\!\cdot\!u\,\Delta t$ work term) during the step and, at the end, resets the total energy where
+$e_{\rm cons} < e_{\rm trunc}$:
+\begin{lstlisting}[language=Fortran,firstnumber=192,title={\scriptsize RAMSES \texttt{hydro/godunov\_fine.f90}, \texttt{set\_uold} (commit \texttt{386c7742})}]
+     if(pressure_fix)then
+        ! Correct total energy if internal energy is too small
+        do i=1,active(ilevel)%ngrid
+           ...
+           e_cons=uold(ind_cell,neul)-e_kin
+           e_prim=enew(ind_cell)
+           ! Note: here divu=-div.u*dt
+           div=abs(divu(ind_cell))*dx/dtnew(ilevel)
+           e_trunc=beta_fix*d*max(div,3.0d0*hexp*dx)**2
+           if(e_cons<e_trunc)then
+              uold(ind_cell,neul)=e_prim+e_kin
+           end if
+        end do
+     end if
+\end{lstlisting}
+\paragraph{Our dyablo port} carries the same three work quantities ($e_{\rm prim}$, $-\nabla\!\cdot\!u\,\Delta t$, $e(t)$)
+with the conservative state and applies the same test; \code{dual_energy_mode} selects the criterion:
+\begin{lstlisting}[language=C++,firstnumber=104,title={\scriptsize\texttt{core/src/hyperbolic/HydroUpdate\_euler\_ion\_pf.cpp} (\texttt{f2373e30}, \texttt{f2bf5a04})}]
+      const real_t e_cons = Uo.at(iCell, V::Ie_tot) - ek;
+      const real_t divu = Uo.at(iCell, V::Idivu);                          // -div(u) dt
+      const real_t e_prim = entropy ? Uo.at(iCell, V::Ie_int)*Kokkos::pow(rho, gamma - 1)/gm1
+                                    : Uo.at(iCell, V::Ie_int) + gm1*Uo.at(iCell, V::Ie_old)*divu;
+      const real_t dx = cellmetadata.getCellSize(iCell)[IX];
+      const real_t div = Kokkos::fabs(divu)*dx/dt;
+      const real_t v = Kokkos::fmax(div, 3*hexp*dx);
+      ...
+      const real_t e_trunc = ratio ? eta*Uo.at(iCell, V::Ie_tot)                 // Enzo ratio / entropy (Tep et al. eq. A.1)
+                                   : Kokkos::fmax(beta*rho*v*v, e_floored);      // RAMSES: beta_fix rho max(|div u| dx, 3 H dx)^2
+      const bool shock_ok = !entropy || beta_s <= 0 || e_cons < beta_s*rho*div*div;   // optional shock-aware test
+      if (e_cons < e_trunc && shock_ok && e_prim > 0) {
+        Uo.at(iCell, V::Ie_tot) = e_prim + ek;
+        Kokkos::atomic_inc(&nfix());
+      }
+\end{lstlisting}
+\code{ramses}: \code{beta_fix} (0.5 as in CoDa III and our RAMSES-RT boxes; 0.1; 0 = negative pressures only).
+\code{ratio}: Enzo $e_{\rm cons}<\eta\,e_{\rm tot}$. \code{entropy}: $\rho S$ advected with the mass flux, used where
+$e_{\rm cons}<\eta\,e_{\rm tot}$ ($\eta=0.1$ as Tep et al.), applied in the RK2 post-processing of both stages.
+\code{dual_energy_beta}: our attempt at a shock-aware variant.
+
+\paragraph{What we found.}
+\begin{itemize}
+\item \textbf{Pancake at rest} (Sect.~\ref{sec:pancake}): the entropy switch reproduces Tep et al.'s Appendix B pancake
+very well. With RAMSES-style $\beta=0.5$, both codes keep the infall exactly adiabatic but heat the caustic much less
+(dyablo first order + $\beta$ 0.5: $T_{\max}=7\times10^3$\,K, $\rho_{\max}=74$ vs 39), and in RAMSES the shock heating depends
+on the time step (Courant 0.8 $\to$ 0.2: $T_{\max}$ $6\times10^7\to10^7$\,K, $\rho_{\max}$ $25\to109$).
+\item \textbf{The same pancake with a uniform transverse velocity} (Galilean test, Sect.~\ref{sec:galilean}): in our tests,
+every per-step switch (entropy $\eta=0.1$, RAMSES $\beta=0.5$, our shock-aware variant) progressively stops heating the
+caustic as the boost grows, while the runs without a switch (dyablo RK2, RAMSES MUSCL-Hancock) do not change.
+\item \textbf{3D cosmological box} (same ICs as RAMSES-RT, $z=9$): without a switch, dyablo RK2 and RAMSES second order agree
+to $\sim10\%$ in the IGM temperature at every overdensity; with a switch, sheets and filaments stay close to adiabatic
+(Table~\ref{tab:igm}), and small halos are not shock heated in an adiabatic twin (Fig.~\ref{fig:adi}).
+\end{itemize}
+Our reading of the mechanism: these switches act \emph{within one step}. A shock deposits its heat over several steps; if one
+step's increment is below the threshold, it is replaced by the adiabatic estimate, and the next step starts again from the
+cold state. The increment falls below the threshold when $e_{\rm tot}$ contains bulk kinetic energy (the ratio test is not
+Galilean invariant) or when $\Delta t$ is small. In a 3D box, sheets and filaments move at 10--100\,km/s while their shocks
+are a few km/s, and the level time step is set by the hottest gas anywhere on the level, so this regime is common. The
+pancake in its rest frame (gas at rest behind a fast shock) is the most favourable case for a switch.
+We may well be missing something in how the switch is meant to be used; we would value your view.
+
+\begin{table}[h]
+\centering\small
+\caption{Median $T/\mu$ [K] of neutral gas per gas overdensity at $z=9$, 4\,cMpc/h box, same ICs (KB \codex{hydro_recipe_cosmo.md}).}
+\label{tab:igm}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+run & 0.1--0.5 & 0.8--1.25 & 1.25--3 & 3--10 & 10--30 & 30--100 \\
+\midrule
+RAMSES-RT 2nd order, \code{pressure_fix} $\beta=0$ & 8.3 & 39.9 & 140 & 696 & 3040 & 8720 \\
+\textbf{dyablo RK2, no switch, $e_{\rm int}$ remap (production)} & 11.6 & 39.4 & 130 & 698 & 3270 & 9290 \\
+dyablo RK2 + entropy $\eta=0.1$ & 2.1 & 3.2 & 4.3 & 7.3 & 16 & 63 \\
+dyablo Euler+slopes + $\beta=0.1$ & 2.1 & 3.3 & 4.6 & 8.4 & 23 & 124 \\
+RAMSES 2nd order + \code{pressure_fix} $\beta=0.5$ & 0.68 & 1.17 & 1.66 & 3.0 & 8.4 & 73 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\noindent First-order hydro (either code, no fix) heats even the voids (30--90\,K at $z=9$) and its numerical diffusion lowers
+halo core densities; this is the other end of the problem.
+
+\paragraph{What we use.} No dual-energy switch; RK2; where the pressure goes negative, the adiabatic fallback above (all the
+$p<0$-only fallbacks we tried, including entropy mode with $\eta=0$ and RAMSES-mode $\beta=0$, agree within 5\% and are
+Galilean invariant).
+
+\section{Idealised tests}
+All runs with the production build; setups and scripts in \code{scripts/} and in \code{REDS_calib/idealised_test_cases/}.
+
+\subsection{Sedov--Taylor blast, dyablo and RAMSES}
+Uniform $\rho=1$, cold ambient $p=10^{-5}$ (very strong shock, as for cosmological accretion and SNe), static $128^3$ mesh,
+$\gamma=5/3$, Courant 0.8, HLLC, compared at $t=0.05$ with the exact similarity solution (integrated numerically; $\xi_0=1.1517$).
+dyablo uses its \code{blast} ICs ($E=1.20$ in a 3-cell sphere); RAMSES the \code{point} region of \code{sedov3d.nml}
+($E=1.80$, CIC over 8 cells). We run first order (dyablo \code{slope_enabled=false}, RAMSES \code{slope_type=0}), and second
+order (dyablo SSP-RK2 + minmod, and Euler + slopes; RAMSES MUSCL-Hancock \code{slope_type=1}), and compare in similarity
+variables using each run's own energy (Fig.~\ref{fig:sedov}).
+
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+run & shell-averaged $\rho_{\max}/\rho_0$ (exact 4) & $p_{\max}$/exact & $R(\rho_{\max})/R_{\rm exact}$ \\
+\midrule
+dyablo first order & 2.42 & 0.72 & 0.98 \\
+RAMSES first order (\code{slope_type=0}) & 2.46 & 0.72 & 0.98 \\
+dyablo Euler + slopes & 2.83 & 0.80 & 0.99 \\
+dyablo SSP-RK2 + minmod (production) & 2.80 & 0.79 & 0.99 \\
+RAMSES MUSCL-Hancock (\code{slope_type=1}) & 2.86 & 0.80 & 0.99 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The two codes agree scheme for scheme. First order smears the shell in both (peak density $-14\%$, peak pressure $-10\%$,
+a broader precursor); energy is conserved and the shock is placed within 2\% in all runs. At this resolution the shell is
+2--3 cells wide, so no scheme reaches the exact peak. RAMSES MUSCL-Hancock shows some velocity noise in the hot, very
+low-density centre. The Sedov test is not where the schemes differ most: the ambient gas is at rest, so it does not test cold
+supersonic flows, which the pancake (next) and the cosmological runs do.
+\begin{figure}[h]
+\centering\includegraphics[width=\textwidth]{figs/sedov.png}
+\caption{Sedov--Taylor blast at $t=0.05$, shell-averaged profiles in similarity variables: exact (black); dyablo (solid):
+first order (red), Euler + minmod slopes (orange, under the blue), SSP-RK2 + minmod (production, blue); RAMSES (dashed):
+first order (red), MUSCL-Hancock (blue). Setups: \codex{scripts/sedov/}, \codex{scripts/sedov_ramses/}.}
+\label{fig:sedov}
+\end{figure}
+
+\subsection{Zel'dovich pancake (Tep et al.\ App.\ B setup)}\label{sec:pancake}
+EdS, gas only, 64\,Mpc/h, caustic at $z_c=1$, from $z_i=50$, $64^3$ + 2 levels, compared with the analytic solution
+(Tep et al.\ eqs.\ B1--B4) in the unshocked gas (Fig.~\ref{fig:pancake}).
+\begin{itemize}
+\item \textbf{First order} heats the whole box, in both codes: $\sim10^5$\,K in the far field at $z=2$ against 0.02\,K
+analytic for dyablo, $5\times10^3$\,K (and a few negative cells) for RAMSES \code{slope_type=0}; $\sim2\times10^5$\,K in both at
+$z=0$. This is the numerical heating of cold supersonic flows that the 3D boxes also show.
+\item \textbf{RK2} (production) keeps the far field on the adiabat; in the infall region close to the caustic
+($e_{\rm int}/e_{\rm tot}\sim10^{-10}$) the truncation error of $e_{\rm tot}-e_{\rm kin}$ gives $10^2$--$10^4$\,K. RAMSES
+MUSCL-Hancock without a fix has the same weakness with the opposite sign (negative temperatures in every far-field cell).
+In 3D reionization boxes at $z<30$, $e_{\rm int}/e_{\rm tot}>10^{-4}$ almost everywhere, and there the two codes agree.
+\item The caustic is shock heated to $\sim10^8$\,K in all no-fix runs (strong-shock estimate $6$--$8\times10^7$\,K),
+$\rho_{\max}=39$ (dyablo) / 43 (RAMSES).
+\item \textbf{Pressure fix $\beta=0.5$}: exactly adiabatic infall, but much weaker caustic heating (bottom panels).
+\end{itemize}
+\begin{figure}[p]
+\centering\includegraphics[width=0.92\textwidth]{figs/pancake.png}
+\caption{EdS pancake. Top: hydro scheme without a fix (dyablo first order, Euler + slopes, RK2 with the plain \codex{smallp}
+floor and with the adiabat fallback; RAMSES first order and MUSCL-Hancock). Bottom: pressure fix $\beta=0.5$ (dyablo first order, RAMSES MUSCL-Hancock)
+against the no-fix runs. Thick orange: analytic solution of the unshocked gas. Negative temperatures (RAMSES no fix) are
+clipped at $10^{-3}$\,K. Script: \codex{scripts/pancake/pancake_note.py}; runs \codex{runs/pancake_eds}.}
+\label{fig:pancake}
+\end{figure}
+
+\subsection{Galilean test: the pancake with a uniform transverse velocity}\label{sec:galilean}
+Same pancake plus a uniform $v_y$ (504 to 3363\,km/s at $a=0.58$, decaying as $1/a$); the solution in $x$ is unchanged in
+exact arithmetic. Fig.~\ref{fig:galilean}: the runs without a switch are frame independent (all colours on top of each other);
+with the entropy switch or RAMSES \code{pressure_fix} 0.5, the caustic heating disappears progressively with the boost.
+\begin{figure}[p]
+\centering\includegraphics[width=0.78\textwidth]{figs/galilean_ladder.png}
+\caption{Galilean test (KB \codex{zeldovich_pancake_tests.md}, \codex{idealised_test_cases/t2_pancake_galilean}). Rows: dyablo RK2 +
+entropy $\eta=0.1$; RAMSES MUSCL-Hancock + \codex{pressure_fix} 0.5; dyablo RK2 no switch; RAMSES no fix; dyablo RK2 + entropy only
+where $e_{\rm int}<0$; dyablo RK2 + adiabat fallback (production). Colours: boost.}
+\label{fig:galilean}
+\end{figure}
+
+\subsection{Adiabatic cosmological twin}
+REDS ICs (4\,cMpc/h, $256^3$, $z=100$), no cooling/chemistry/RT/SF, halos at $z=9$ from the RAMSES FoF catalogue
+(Fig.~\ref{fig:adi}). Without a switch, dyablo tracks RAMSES (halo temperature within 6--12\%, gas fraction within 2--5\%, same
+entropy cores); with the entropy switch, $<10^8$\,M$_\odot$ halos are barely shock heated ($T/T_{200}\simeq0.01$).
+\begin{figure}[h]
+\centering\includegraphics[width=\textwidth]{figs/adiabatic_halos.png}
+\caption{Adiabatic twin at $z=9$: halo temperature over $T_{200}$, gas fraction, and entropy profiles of the 5 most massive halos.}
+\label{fig:adi}
+\end{figure}
+
+\subsection{Single SN in a uniform medium}
+$10^{51}$\,erg, cooling, thermal and mechanical feedback, $n_H=1$ and 100, $\Delta x$ 0.3--50\,pc
+(\code{idealised_test_cases/t4_single_sn}): the negative-pressure treatments (floor, adiabat fallback, RAMSES $\beta=0$, entropy)
+change the radial momentum at 1\,Myr by $\leq5\%$, a difference that vanishes at smaller time steps; the time step itself matters
+more (resolved SN momentum $-5$ to $-17\%$ from Courant 0.8 to 0.1).
+
+\section{Impact on the reionization runs}
+Same recipe, first order vs production hydro (both RAMSES-RT-matched otherwise):
+\begin{itemize}
+\item $\sqrt{n}$ SF + thermal FB at $z=5$: $-16\%$ stars, global ray-traced $\fesc$ 0.016 $\to$ 0.035 ($\times2.2$),
+$\xHII$ 0.88 $\to$ 0.96.
+\item At $z=9$, three recipes: global $\fesc$ $\times2$--5 at the same stellar mass; $\xHII$ $\sim2\times$ higher.
+\item Halo maps (Fig.~\ref{fig:maps}): the production hydro breaks the neutral gas into clumps and filaments with clear sightlines
+between SN bubbles, where first order leaves a smooth HI envelope; the open-sky fraction rises from 0--0.15 to 0.2--0.7 in 7 of 9
+halo/recipe pairs. With the same hydro, thermal and mechanical FB give the same $\fesc$.
+\end{itemize}
+\begin{figure}[h]
+\centering\includegraphics[width=\textwidth]{figs/hydro_mech_halo2.png}
+\caption{Same $2\times10^9$\,M$_\odot$ halo at $z=9$, same recipe ($\epsilon=0.03$, mechanical FB 2$\times$ SN): first order (top)
+vs production hydro (bottom). Columns: $N_H$, $N_{\rm HI}$, mass-weighted $T$ through $|z|<R_{200}$, and the photon-weighted
+transmission on the $R_{200}$ sphere ($\fesc$ 0.03 vs 0.16).}
+\label{fig:maps}
+\end{figure}
+
+\section{Caveats and open points}
+\begin{itemize}
+\item Cold far-field gas with $e_{\rm int}/e_{\rm tot}<10^{-6}$ (pancake) carries truncation noise in RK2; it is rare in
+3D boxes, but a well-behaved dual-energy scheme that survives the Galilean test would be welcome.
+\item Sheet temperatures are not converged: one more level in the $\delta=3$--10 gas lowers the mass above 100\,K by 35--40\%,
+in RAMSES as in dyablo. The two codes agree at matched resolution.
+\item We kept every option in the code (\code{_pf} updates, \code{dual_energy_*} keys) so that the tests can be rerun on any
+version; the production path only uses \code{HydroUpdate_RK2_ion}, the fallback, \code{MapUserData_mean_eint},
+\code{mass_refine_ramses} and Compton.
+\item If useful, we can open merge requests for \code{HydroUpdate_RK2_ion}, the stage-1 post-processing,
+\code{MapUserData_mean_eint}, \code{mass_refine_ramses} and Compton, in whatever form fits your plans.
+\end{itemize}
+
+\appendix
+\section{Commits and files}\label{app:commits}
+\begin{tabular}{@{}lp{0.78\textwidth}@{}}
+\toprule
+\code{f2373e30} & \code{HydroUpdate_RK2_ion}; post-processing of the RK2 intermediate stage; \code{MapUserData_mean_eint};
+dual-energy policy \code{HyperbolicPolicy_HydroIonPF} + \code{HydroUpdate_*_ion_pf} (modes \code{ramses}, \code{ratio}, \code{entropy}). \\
+\code{f2bf5a04} & \code{negative_p_fallback = adiabat}; per-RK2-stage negative-pressure counters; RAMSES-mode $\beta=0$ catches
+floored cells; shock-aware entropy option. \\
+\code{4f86bdd3} & \code{mass_refine_ramses}. \\
+\code{7b0f0215} & \code{[rad] compton}. \\
+\code{4c9d0330} & rho\_HII advected by the hydro (\code{HydroUpdate_euler_ion}); prerequisite for the \code{_ion} schemes. \\
+\bottomrule
+\end{tabular}
+
+\medskip\noindent
+Runs and analysis on Frontier: \code{runs/pancake_eds} (pancakes, Galilean), \code{runs/hydro_notes/sedov} (Sedov),
+\code{runs/sf_halo_diag} (3D IGM temperature, adiabatic twin), \code{runs/ramses_box} (RAMSES twins). Knowledge base:
+\code{research/dyablo/hydro_recipe_cosmo.md}, \code{zeldovich_pancake_tests.md}, \code{hydro_regression/README.md}.
+\end{document}
