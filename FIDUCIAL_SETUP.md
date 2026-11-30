@@ -27,7 +27,7 @@ escaping photon rate 2-12%).
 
 The three switches were chosen so the results do not move: `_raccel_da1.01` (da 1.01 + reion_accel, 0.01 c, f 0.25) tracks
 v1 to a = 0.077 (star count 1.00-1.05 of v1 from a = 0.07; `comparisons/compare_da_test.png`), and f = 1 changed M* by
-1-3.6% at 0.1 c. **No complete 4 cMpc/h run of the new fiducial exists yet** (f = 1 at 0.01 c is untested over a full run;
+1-3.6% at 0.1 c. **First complete 4 cMpc/h run of the new fiducial: `h2_eps0.03n0.5c0.1_mech_snx2_ssp300_fid2` (running from 2026-11-30)** (f = 1 at 0.01 c is untested over a full run;
 it lengthens the step from dt_rad to dt_hydro where dt_rad < dt_hydro, ~25% at a = 0.125). The running box C 0.1 c run
 uses all three switches.
 
@@ -198,4 +198,4 @@ Gamma, tau. Labels spell out SF, FB type and t_SNII.
 | c_rad | `_raccel` vs `_crad0.1` (vs `_crad1`); RAMSES `fidmech_c0.01` vs `_c0.1` | small M* effect; f_esc response differs between codes |
 | f = 1 | Iliev Test 7 (dyablo + RAMSES), `_crad0.1` vs `_crad0.1_f1` | f = 1 adopted |
 | da | `_raccel` vs `_raccel_da1.01` vs fiducial | da = 1.01 adopted |
-| running | `boxC_h2_eps0.03n0.5c0.1_mech_snx2_ssp300_crad0.1` (0.1 c, f = 1, reion_accel, da 1.01, 8 nodes, from 2026-11-29) | |
+| running | `h2_eps0.03n0.5c0.1_mech_snx2_ssp300_fid2` (the new fiducial, 1 node, from 2026-11-30); `boxC_h2_eps0.03n0.5c0.1_mech_snx2_ssp300_crad0.1` (0.1 c, f = 1, reion_accel, da 1.01, 8 nodes, from 2026-11-29) | |
