@@ -46,6 +46,8 @@ which dual-energy treatment is intended for production cosmological runs, so we 
 lines differ, why we made each choice, and the idealised tests behind it (Sedov--Taylor, Zel'dovich pancake at rest and
 boosted, adiabatic cosmological twin, single SN). In the reionization runs, the change of scheme alone raises the global
 escape fraction by $\sim2$--5 at $z=9$ and $2.2\times$ at $z=5$ at almost the same stellar mass.
+A first-order twin of our RAMSES-RT fiducial run shows the same trend (global escape fraction $\times1.8$ lower at
+$z=7.33$, reionization delayed by $\Delta z\approx0.6$--0.8), so the effect is not specific to dyablo.
 Everything is open to discussion: if there is a preferred configuration or implementation on your side, we will happily
 switch to it and rerun the tests.
 \end{abstract}
@@ -478,6 +480,46 @@ transmission on the $R_{200}$ sphere ($\fesc$ 0.03 vs 0.16).}
 \label{fig:maps}
 \end{figure}
 
+\subsection{The same check in RAMSES-RT: a first-order twin of the fiducial run}\label{sec:ramses_o1}
+To check that the effect is a property of the hydro order and not of something specific to dyablo, we reran the RAMSES-RT twin of
+the fiducial recipe (\code{fidmech_c0.01}: $\sqrt{n}$ SF, mechanical FB $2\times$ SN, $c_{\rm red}=0.01c$, same ICs, MUSCL-Hancock
+with \code{slope_type=1}) with \code{slope_type=0} and nothing else changed (HLLC, \code{pressure_fix=.true.}, \code{beta_fix=0}).
+With zero slopes the MUSCL-Hancock predictor reduces to the first-order Godunov update, i.e.\ the RAMSES counterpart of
+dyablo's \code{HydroUpdate_euler_ion} without slopes. Results at $z=9$ and $7.33$ (the run is being continued to $z=5$):
+\begin{itemize}
+\item Reionization is delayed: $\xHII$ (volume-weighted) 0.069 $\to$ 0.038 at $z=9$, 0.246 $\to$ 0.165 at $z=7.33$
+(Fig.~\ref{fig:ramses_o1}, left): $\Delta z\approx0.6$--0.8, and $\xHII$ lower by $\times1.8$ at $z=9$, close to dyablo ($\sim\times2$).
+\item Global ray-traced $\fesc$ ($\dot N_{\rm esc}/\dot N_{\rm int}$ summed over halos): 0.26 $\to$ 0.23 at $z=9$ and
+0.165 $\to$ 0.090 ($\times1.8$) at $z=7.33$, at nearly the same stellar mass (1.58 vs $1.48\times10^8$\,M$_\odot$ at $z=7.33$).
+The loss is concentrated in $M_h>3\times10^8$\,M$_\odot$, which emit most of the photons ($\fesc$ 0.084 $\to$ 0.049 in the
+$10^{9.5}$--$10^{10}$\,M$_\odot$ bin; Fig.~\ref{fig:ramses_o1}, right). Small halos are unchanged.
+\item Halo maps (Fig.~\ref{fig:ramses_o1_maps}): in first order the gas is smoother and more centrally concentrated ($N_H$
+has less small-scale structure and the SN-heated spots are more compact), but the HI morphology changes much less than in
+dyablo (compare Fig.~\ref{fig:maps}): there is no obvious continuous HI envelope, and the drop in $\fesc$ is not visible by eye.
+Per halo the effect is noisy (at $z=9$ one of the three most massive halos has a higher $\fesc$ in first order); at $z=7.33$ two
+of the three drop by $\times2$--2.5 and the third is unchanged.
+\end{itemize}
+So RAMSES at first order reproduces the dyablo trend qualitatively (lower $\fesc$ in the massive halos, later reionization)
+with a milder smoothing of the halo gas. The amplitude is smaller at $z=9$ in RAMSES ($\times1.15$ vs $\times2$--5 in dyablo) and similar by $z\approx7$
+($\times1.8$ vs $\times2.2$ at $z=5$ in dyablo). The remaining differences between the two first-order setups
+(dyablo's forward-Euler step and Riemann solver vs RAMSES's Godunov/HLLC with \code{pressure_fix}) could explain the
+amplitude; we have not tried to isolate them.
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.47\textwidth]{figs/ramses_o1_xhii.png}\hfill
+\includegraphics[width=0.40\textwidth]{figs/ramses_o1_fesc_z7.33.png}
+\caption{RAMSES-RT fiducial recipe, MUSCL-Hancock (blue) vs first order (red), same ICs. Left: volume-weighted $\xHII(z)$.
+Right: photon-weighted $\fesc$ vs halo mass at $z=7.33$ (solid: ray-traced on $R_{200}$; dashed: M1-flux estimate; points: halos). The M1-flux estimate changes much less than the ray-traced one.}
+\label{fig:ramses_o1}
+\end{figure}
+\begin{figure}[h]
+\centering\includegraphics[width=\textwidth]{figs/ramses_o1_maps_z7.33.png}
+\caption{RAMSES-RT, most massive halo at $z=7.33$ ($7.8\times10^9$\,M$_\odot$): MUSCL-Hancock (top, $\fesc=0.13$) vs first
+order (bottom, $\fesc=0.054$). Columns as in Fig.~\ref{fig:maps}: $N_H$, $N_{\rm HI}$, mass-weighted $T$ through $|z|<R_{200}$.}
+\label{fig:ramses_o1_maps}
+\end{figure}
+
+\clearpage
 \section{Caveats and open points}
 \begin{itemize}
 \item Cold far-field gas with $e_{\rm int}/e_{\rm tot}<10^{-6}$ (pancake) carries truncation noise in RK2; it is rare in
