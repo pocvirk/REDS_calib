@@ -514,3 +514,11 @@ c_rad 0.01c (closest MEGATRON recipe: smooth). 4 cMpc/h; each twin changes one t
 - Per-star ray-traced f_esc (dashboard rays): the gain (+0.015 to +0.023 in global f_esc) comes from stars < 3 Myr (all of it at z 6.69-5.90; 83% at z = 5); 3-10 Myr and older stars: no gain or slightly lower. Biggest in the 0-1 Myr bin: 0.09 -> 0.15 (z 6.69), 0.08 -> 0.135 (5.90), 0.046 -> 0.075 (5.00); small halos (log Mh 7-8.5) 0.13-0.21 -> 0.32-0.49 at 0-1 Myr.
 - Gas around < 5 Myr stars: no density/ionization difference within 3 pkpc in halos < 10^9.5; in halos > 10^9.5, 0.1c has 10-30% lower n_H (z <= 5.9) and its ionized region extends further (x_HI jump at 0.4-0.5 vs 0.25-0.3 pkpc; fraction with x_HI(<0.3 pkpc) < 0.1: 0.86 vs 0.75 at z 5.9, 0.74 vs 0.56 at z 5).
 - Reading: reduced c delays I-front breakout of newborn clusters (front lag, ~1 Myr to cross R200 at 0.01c); in massive halos plus somewhat lower gas densities (stronger early radiative feedback) and, at z = 5, the higher UVB.
+
+## 2026-11-30 (late) — pancake: eta = 3e-3 passes the boost ladder; pancake work deferred
+- t2_pancake_galilean/ladder_T_v2.png (+ summary, setup/plot_ladder_v2.py): adds dyablo entropy eta=3e-3 and RAMSES pressure_fix beta 0.
+  eta=3e-3 keeps the shock at every boost up to 2018 km/s (shocked fraction 0.73 at a=0.667, 0.95 at z=0, same as at rest), far field
+  and infall on the analytic adiabat. Not yet checked: 3363 km/s boost, 3D IGM T vs RAMSES-RT. ladder_T.png (v1) untouched.
+- hydro_notes: RK2-averaging hypothesis tested and rejected ([hydro] rk2_average=eint identical to production); RAMSES beta 0 also
+  heats the infall at z=2 (numbers given); eta=3e-3 candidate + Fig. ladder2; caveat updated; amssymb for \lesssim.
+- PO: pancake fix deferred ("a battle for another day"); production unchanged.

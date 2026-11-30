@@ -8,6 +8,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{xcolor}
 \usepackage{listings}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
@@ -425,7 +426,7 @@ In 3D reionization boxes at $z<30$, $e_{\rm int}/e_{\rm tot}>10^{-4}$ almost eve
 $\rho_{\max}=39$ (dyablo) / 43 (RAMSES).
 \item \textbf{Pressure fix $\beta=0.5$}: exactly adiabatic infall, but much weaker caustic heating (bottom panels).
 \end{itemize}
-\paragraph{Known limitation of the production scheme.} In the cold infall of the pancake, where the internal energy is
+\paragraph{Known limitation of the production scheme.}\label{sec:limitation} In the cold infall of the pancake, where the internal energy is
 $\sim10^{-10}$ of the total, the production scheme gets the temperature wrong by 4--6 orders of magnitude (10$^2$--10$^4$\,K instead
 of 0.01--0.1\,K). RAMSES configured as in our 3D twins (\code{pressure_fix} with $\beta=0$) does better here: its far field
 and most of its infall stay on the adiabat, in any frame (Sect.~\ref{sec:codes}). The gas dynamics are not affected: the density profile, the caustic position and $\rho_{\max}$ follow the
@@ -478,17 +479,36 @@ positive, so a negative-energy trigger (our adiabat fallback, RAMSES $\beta=0$ a
 Our port in dyablo keeps the far field exact and is frame independent at this time, but leaves the infall at 10$^2$--10$^4$\,K
 and weakens the caustic ($T_{\max}\simeq9\times10^6$\,K), so importing the RAMSES fix does not cure dyablo's infall.
 \end{itemize}
-The spurious heat therefore seems to be created inside dyablo's update, with a positive sign. A candidate is the SSP-RK2 stage
-average $u^{n+1}=\frac12u^n+\frac12(u^{(1)}+\Delta t\,L(u^{(1)}))$: averaging two conservative states always gives
-$e_{\rm int}(\bar u)\ge\overline{e_{\rm int}}$ (the kinetic energy of the mean momentum is below the mean kinetic energy, by
-$\sim\frac18\rho|\Delta v|^2$ for the velocity change between the stages), which is negligible for warm gas but dominates when
-$e_{\rm int}/e_{\rm tot}\sim10^{-10}$. The single-stage ``Euler + slopes'' run, which has no stage average, stays much closer to the
-adiabat in the infall at $z=2$ (Fig.~\ref{fig:pancake}). We have not tested this yet.
+The spurious heat therefore seems to be created inside dyablo's update, with a positive sign. We tested one candidate, the
+SSP-RK2 stage average $u^{n+1}=\frac12u^n+\frac12(u^{(1)}+\Delta t\,L(u^{(1)}))$, which raises $e_{\rm int}$ by
+$\sim\frac18\rho|\Delta v|^2$ when two conservative states are averaged. Averaging the internal energy instead
+(opt-in \code{[hydro] rk2_average = eint}) gives a pancake identical to production, so the stage average is not the source.
+The origin is still open.
+
+The comparison is not one-sided at every epoch. At $z=2$, RAMSES with $\beta=0$ also heats the unshocked infall
+($x\simeq0.33$--0.67) to $10^4$--$6\times10^5$\,K, against 0.1--0.2\,K analytic. Cells $>10\times$ the analytic temperature
+outside the shock, dyablo production vs RAMSES $\beta=0$: 50/64 vs 10/50 at $z=2$, 30/44 vs 12/60 at $a=0.667$, 32/46 vs 0/56
+at $z=0$. RAMSES recovers by $z=0$ because its error turns negative and is caught by the fix; dyablo's stays positive.
+A candidate cure exists already: the entropy dual energy with a low switch threshold, $\eta=3\times10^{-3}$. It is
+near-analytic at rest at $z=0$ ($T/T_{\rm an}=1.09$; mid-plane $9\times10^4$\,K at $z=2$), and unlike $\eta=0.1$ it keeps the shock
+under a transverse boost: shocked mass fraction 0.73 at $a=0.667$ and 0.95 at $z=0$ for every boost up to 2018\,km/s, with the
+far field and infall on the analytic adiabat (Fig.~\ref{fig:ladder2}). Two checks remain before it could replace production: the
+largest boost (3363\,km/s), and the 3D IGM temperature against RAMSES-RT, since in 3D a switch can keep neutral gas too cold
+(as $\eta=0.1$ did; Table above). A frame-independent shock-flagged switch is the fallback if it fails. We have deferred this: Sect.~\ref{sec:limitation} explains why it does not affect the
+REDS reionization, star formation and $\fesc$ results.
 \begin{figure}[h]
 \centering\includegraphics[width=\textwidth]{figs/pancake_codes.png}
 \caption{EdS pancake at $a=0.667$, at rest (black) and boosted by a uniform $v_y$ (red), dyablo (top) and RAMSES (bottom) with
 matched treatments. Dashed: $|T|$ of cells with $T<0$. Script \codex{scripts/pancake/pancake_codes.py}.}
 \label{fig:codes}
+\end{figure}
+
+\begin{figure}[h]
+\centering\includegraphics[width=0.75\textwidth]{figs/ladder_T_v2.png}
+\caption{Boost ladder (2026-11-30): same pancake with a uniform transverse $v_y$ of 0, 504, 1009, 2018\,km/s (at $a=0.58$). Top
+row: dyablo RK2 + entropy $\eta=3\times10^{-3}$; second row: RAMSES MUSCL-Hancock, \codex{pressure_fix} $\beta=0$ (rest and
+3363\,km/s only). Remaining rows as Fig.~\ref{fig:galilean}. Script \codex{pancake_eds/plot_ladder_v2.py}.}
+\label{fig:ladder2}
 \end{figure}
 
 \subsection{Adiabatic cosmological twin}
@@ -574,8 +594,9 @@ $N_{\rm HI}$, mass-weighted $T$ through $|z|<R_{200}$, and the photon-weighted t
 \begin{itemize}
 \item \textbf{Cold supersonic gas} ($e_{\rm int}/e_{\rm tot}\lesssim10^{-6}$, pancake infall): the production scheme overestimates
 its temperature by orders of magnitude, as RAMSES without a fix does with the opposite sign. Harmless for the REDS physics, but not
-for H$_2$ chemistry, 21\,cm or other uses of the pre-shock temperature (Sect.~\ref{sec:pancake}). A dual-energy scheme that fixes
-this \emph{and} passes the Galilean test would be welcome.
+for H$_2$ chemistry, 21\,cm or other uses of the pre-shock temperature (Sect.~\ref{sec:pancake}). The entropy dual energy with
+$\eta=3\times10^{-3}$ fixes the pancake and passes the boost ladder up to 2018\,km/s (Sect.~\ref{sec:codes}); its 3D IGM
+temperature has not been checked yet.
 \item Sheet temperatures are not converged: one more level in the $\delta=3$--10 gas lowers the mass above 100\,K by 35--40\%,
 in RAMSES as in dyablo. The two codes agree at matched resolution.
 \item We kept every option in the code (\code{_pf} updates, \code{dual_energy_*} keys) so that the tests can be rerun on any
