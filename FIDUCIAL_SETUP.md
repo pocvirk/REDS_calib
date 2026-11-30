@@ -1,28 +1,37 @@
-# Fiducial REDS setup: every switch that matters (status 2026-11-29)
+# Fiducial REDS setup: every switch that matters (status 2026-11-30)
 
 This page is the restart point after a pause. It lists every setting of the calibrated fiducial model, why it has that
 value, what we measured when it was changed, and the traps. Dated findings are in [`JOURNAL.md`](JOURNAL.md).
 
 ## 0. In one paragraph
 
-Fiducial = **`h2_eps0.03n0.5c0.1_mech_snx2_ssp300`** (plot label `eps0.03n0.5c0.1_mech_snx2_t10_h2`, chosen by PO on
-2026-11-24), ini [`inis/boxB/h2_eps0.03n0.5c0.1_mech_snx2_ssp300.ini`](inis/boxB/h2_eps0.03n0.5c0.1_mech_snx2_ssp300.ini).
-4 cMpc/h box, 256^3, AMR levels 6-10 (1.46 ckpc), validated production hydro, sqrt(n) SF efficiency, Kimm & Cen mechanical
-feedback with 2x the SN energy, BPASS binary SSP with M_max = 300 Msun, M1 RT at c_rad = 0.01 c. At z = 5: x_HII 0.96
-(volume), CSFRD / UV LF / SMHM on the data; open issues: tau_e 0.042 (low), Gamma 1-1.3 dex low, f_esc(Mh) too flat.
-Cost: 28 node-h on 1 Frontier node to z = 5. RAMSES-RT run with the same recipe from the same ICs agrees (M* 1-7%,
+**Fiducial (redefined by PO on 2026-11-30)** = the calibrated model **`h2_eps0.03n0.5c0.1_mech_snx2_ssp300`** (plot label
+`eps0.03n0.5c0.1_mech_snx2_t10_h2`, chosen by PO on 2026-11-24) **plus three time-stepping switches**: `[cosmology] da = 1.01`,
+`[rad] rt_subcycling_dt_fraction = 1`, `[rad] reion_accel = true`. Ini:
+[`inis/fiducial/fiducial_production_template.ini`](inis/fiducial/fiducial_production_template.ini).
+Physics: 4 cMpc/h box, 256^3, AMR levels 6-10 (1.46 ckpc), validated production hydro, sqrt(n) SF efficiency, Kimm & Cen
+mechanical feedback with 2x the SN energy, BPASS binary SSP with M_max = 300 Msun, M1 RT at c_rad = 0.01 c.
+
+The calibration itself was done with the **calibration run ("fiducial v1")**,
+[`inis/boxB/h2_eps0.03n0.5c0.1_mech_snx2_ssp300.ini`](inis/boxB/h2_eps0.03n0.5c0.1_mech_snx2_ssp300.ini), which has the
+old switches (da 1.05, f 0.25 by default, reion_accel false). All calibration plots up to 2026-11-29 are from v1. At z = 5:
+x_HII 0.96 (volume), CSFRD / UV LF / SMHM on the data; open issues: tau_e 0.042 (low), Gamma 1-1.3 dex low, f_esc(Mh) too
+flat. Cost: 28 node-h on 1 Frontier node to z = 5. RAMSES-RT run with the same recipe from the same ICs agrees (M* 1-7%,
 escaping photon rate 2-12%).
 
-**For new runs, three changes from the ini as run** (section 4; all three are in
-[`inis/fiducial/fiducial_production_template.ini`](inis/fiducial/fiducial_production_template.ini)):
-
-| key | as run | new runs | why |
+| key | calibration run v1 | **fiducial (from 2026-11-30)** | why |
 |---|---|---|---|
 | `[cosmology] da` | 1.05 | **1.01** | with either change below, 1.05 delays the whole SF history by ~2% in a (-13% M*) |
-| `[rad] rt_subcycling_dt_fraction` | 0.25 (default, not in ini) | **1** | validated (Iliev Test 7 + cosmological twin); 2.6x cheaper at 0.1 c |
-| `[rad] reion_accel` | false | **true** | PO: on for production (saves the pre-first-star RT cost in big boxes) |
+| `[rad] rt_subcycling_dt_fraction` | 0.25 (default, not in ini) | **1** | validated (Iliev Test 7 + cosmological twin at 0.1 c); 2.6x cheaper at 0.1 c |
+| `[rad] reion_accel` | false | **true** | saves the pre-first-star RT cost in big boxes |
 
-**Never change one of the last two without `da = 1.01`.**
+The three switches were chosen so the results do not move: `_raccel_da1.01` (da 1.01 + reion_accel, 0.01 c, f 0.25) tracks
+v1 to a = 0.077 (star count 1.00-1.05 of v1 from a = 0.07; `comparisons/compare_da_test.png`), and f = 1 changed M* by
+1-3.6% at 0.1 c. **No complete 4 cMpc/h run of the new fiducial exists yet** (f = 1 at 0.01 c is untested over a full run;
+it lengthens the step from dt_rad to dt_hydro where dt_rad < dt_hydro, ~25% at a = 0.125). The running box C 0.1 c run
+uses all three switches.
+
+**Never set `reion_accel = true` or `rt_subcycling_dt_fraction = 1` without `da = 1.01`.**
 
 ## 1. Code and build
 
@@ -75,7 +84,7 @@ The global step is `dt = min(dt_cosmo, dt_hydro, dt_particles)`, then with `rt_s
 `dt = min(dt, max(f * dt, dt_rad))` and `dt = min(dt, rt_subcycling_nmax * dt_rad)`; RT and chemistry are then
 subcycled with the gas frozen. f = `rt_subcycling_dt_fraction`.
 
-| key | as run | new runs | notes |
+| key | calibration run v1 | fiducial (2026-11-30) | notes |
 |---|---|---|---|
 | `[dt] dt_kernel` | `Compute_dt_cosmology,Compute_dt_hydro,Compute_dt_particle_velocity,Compute_dt_rad` | same | |
 | `[dt] hydro_cfl / particle_cfl` | 0.8 / 0.8 | same | |
@@ -156,7 +165,7 @@ young-star-mass field `src`; photons come from the table up to `emissivity_tmax`
 ## 11. Traps checklist for a new run
 
 1. `da = 1.01` whenever `reion_accel = true` or `rt_subcycling_dt_fraction = 1`.
-2. Compare like with like: a run with `reion_accel` on and da 1.05 is not comparable with the fiducial (-13% M*). The
+2. Compare like with like: a run with `reion_accel` on and da 1.05 is not comparable with the fiducial or v1 (-13% M*). The
    existing `_crad0.1`, `_crad1`, `_crad0.1_f1` and `_raccel` runs all have that offset; the clean c_rad pair is
    `_raccel` (0.01 c) vs `_crad0.1` (0.1 c).
 3. `mass_star = 1e4 solar_mass` present; refine/coarsen pair with 8 x coarsen < refine.

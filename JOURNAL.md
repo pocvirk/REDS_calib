@@ -2,6 +2,13 @@
 
 Recipe labels as in the README: `<SF>_<FB>[_snx<k>]_t<t_SNII>[_<hydro>]`.
 
+## 2026-11-30: fiducial redefined; dyablo vs RAMSES cost at 8 cMpc/h, 0.1 c
+- **PO: the fiducial is now the calibration run + `da = 1.01`, `rt_subcycling_dt_fraction = 1`, `reion_accel = true`** (ini `inis/fiducial/fiducial_production_template.ini`). The calibration run itself is "fiducial v1". [`FIDUCIAL_SETUP.md`](FIDUCIAL_SETUP.md) updated. No full 4 cMpc/h run of the new fiducial yet.
+- da test plot (`comparisons/compare_da_test.png`): with da 1.01, reion_accel tracks v1 (star count 1.00-1.05 of v1 from a = 0.07 to 0.077); with da 1.05 it stays 13-15% low to z = 5. Box C 0.1 c (all three switches) sits at 0.94-1.00 of box C 0.01c from a = 0.058 to 0.085, x_HII 10-15% higher.
+- Measured cost, 4 cMpc/h to z = 5: dyablo v1 0.01 c 28 node-h (1 node); dyablo 0.1 c f 1 85 node-h (8 nodes; 36.9k steps vs 66.9k for v1, because f = 1 lets the step reach the hydro dt); RAMSES-RT 0.01 c 41 node-h, 0.1 c 144 node-h (8 nodes, 448 CPU ranks, GPUs idle).
+- Box C 0.1 c (new switches) runs at the same pace as box C 0.01 c v1: a = 0.0847 after 5 jobs (80 node-h) vs 0.0864 for v1, with 0.68x the steps at ~1.45x the cost per step. Late steps are hydro-limited in both, so the projection is ~550-750 node-h to z = 5 (v1 0.01 c: 392), below the earlier 850 estimate.
+- RAMSES-RT box C 0.1 c (not run): 8x the cells; with per-level time steps the step count should grow less than dyablo's 1.5-2.5x, so ~8-12x the 4 cMpc/h cost = ~1150-1700 node-h. dyablo is ~2x cheaper in node-h at 8 cMpc/h, 0.1 c; at 4 cMpc/h it is ~1.7x cheaper (85 vs 144, same node count).
+
 ## 2026-11-29 (15:00): fiducial setup documented; time-stepping switches da, rt_subcycling_dt_fraction, reion_accel
 - New [`FIDUCIAL_SETUP.md`](FIDUCIAL_SETUP.md): every switch of the fiducial, with evidence and traps; template for new runs in `inis/fiducial/`.
 - **rt_subcycling_dt_fraction 1 adopted** (was 0.25). Iliev+09 Test 7 with the production hydro (`idealised_test_cases/t5_iliev7_rt_subcycling/`): f = 1 relative error 12% max / 0.18% median in x_HI, no front shift, clump neutral mass -1.3%; RAMSES-RT rt_nsubcycle 1000 gives similar errors. The old f dependence came from Test 7 runs made before rho_HII was advected by the hydro. Cosmological twin at 0.1 c (`compare_f1`): x_HII(z) within dz 0.02, M* -1 to -3.6%, f_esc within noise, 85 vs 225 node-h.
