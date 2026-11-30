@@ -27,6 +27,7 @@ figures in [`comparisons/`](comparisons/).
 | `tables/averages/` | IGM history per run (`iter aexp z xHII_V xHII_M nH xnH Gamma_V Gamma_ion f_ion S T`) for replotting |
 | `scripts/` | analysis / job scripts that are not in [dyablo_tools](https://github.com/pocvirk/dyablo_tools) |
 | `reports/` | short PDF reports |
+| `talks/` | slide decks (beamer source, figures, figure scripts, PDF), e.g. `2026-12-01_calibration_telecon/` |
 | `sync.sh` | refreshes this repo from the Frontier run directories |
 
 ## Setup

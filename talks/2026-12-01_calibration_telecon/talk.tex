@@ -1,0 +1,534 @@
+% REDS calibration telecon, 2026-12-01 (P. Ocvirk). Build: pdflatex talk.tex (x2). Figures in figs/, figure scripts in scripts/.
+% Facts and numbers: REDS_calib JOURNAL.md, FIDUCIAL_SETUP.md, comparisons/ (all runs 4 cMpc/h unless stated).
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\setbeamertemplate{caption}{\raggedright\insertcaption\par}
+\setbeamerfont{footnote}{size=\tiny}
+\newcommand{\run}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\src}[1]{\par\vfill{\tiny\color{gray}#1}}
+\newcommand{\fesc}{f_\mathrm{esc}}
+\newcommand{\xHII}{x_\mathrm{HII}}
+\definecolor{good}{RGB}{31,158,110}
+\definecolor{bad}{RGB}{196,78,82}
+
+\title{Calibrating star formation and SN feedback for REDS}
+\subtitle{dyablo (GPU AMR + M1 RT), $\sim$150--250\,pc: what we did, what works, what does not}
+\author{Pierre Ocvirk}
+\date{Telecon, 1 December 2026}
+
+\begin{document}
+\maketitle
+
+%---------------------------------------------------------------
+\begin{frame}{Goal and setup}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\textbf{Goal:} one sub-grid SF + SN recipe that, at REDS resolution,
+\begin{itemize}
+\item gives the observed galaxies: CSFRD, UV LF, stellar-to-halo mass;
+\item \emph{and} reionizes the Universe by $z\sim5.5$--6.
+\end{itemize}
+\textbf{Code:} dyablo (CEA), block AMR on GPUs, M1 radiative transfer (1 group, GLF flux), H chemistry, BPASS v2.2.1 binary sources.
+
+\textbf{Hydro:} validated ``production'' recipe (RK2 + minmod, $e_\mathrm{int}$-conserving remap, RAMSES-like refinement, Compton); passes 4 idealised tests; galaxies match RAMSES at matched settings.
+\column{0.45\textwidth}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+box & 4\,cMpc/h, $256^3$ DM ($4\times10^5$\,M$_\odot$)\\
+AMR & levels 6--10, $\Delta x_\mathrm{min}=1.46$\,ckpc\\
+ & (146\,pc at $z=9$, 240\,pc at $z=5$)\\
+stars & $10^4$\,M$_\odot$ particles\\
+RT & $c_\mathrm{red}=0.01\,c$ (calibration)\\
+end & $z=5$\\
+cost & 28 node-h on 1 Frontier node\\
+\midrule
+big box & 8\,cMpc/h, $512^3$, same $\Delta x$\\
+twin code & RAMSES-RT, same ICs\\
+\bottomrule
+\end{tabular}
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{The dashboard $\Rightarrow$ the calibration observables}
+\begin{columns}[T]
+\column{0.6\textwidth}
+\centering
+\includegraphics[width=0.32\linewidth]{figs/dash_csfrd.png}\hfill
+\includegraphics[width=0.32\linewidth]{figs/dash_uvlf_z5.9.png}\hfill
+\includegraphics[width=0.32\linewidth]{figs/dash_xhii.png}\\[1pt]
+\includegraphics[width=0.32\linewidth]{figs/dash_tau.png}\hspace{0.03\linewidth}
+\includegraphics[width=0.32\linewidth]{figs/dash_gamma.png}\\[1pt]
+\includegraphics[width=0.7\linewidth]{figs/dash_smhm_fesc_z5.9.png}
+\column{0.39\textwidth}
+\scriptsize
+\textbf{Galaxies}
+\begin{itemize}
+\item CSFRD (Bouwens+14/15)
+\item UV LF $z\sim6$--8: HST + JWST + lensed compilation (Bouwens+21/22, Harikane+25, Atek+26 GLIMPSE\dots)
+\item SMHM (Behroozi+19, Stefanon+21)
+\end{itemize}
+\textbf{Reionization}
+\begin{itemize}
+\item $\xHII(z)$: Davies+18, Mason+18, Greig+17, Hoag+19
+\item $\tau_e$: Planck+18
+\item $\Gamma$ over cells with $\xHII>0.99$: Calverley+11, D'Aloisio+18
+\end{itemize}
+\textbf{Diagnostics} (the physics, no data)
+\begin{itemize}
+\item $\fesc$ vs $M_h$, $M_*$, $M_\mathrm{UV}$ through $R_{200}$: ray-traced from every star (1728 rays) + M1 flux
+\item photon budget per $M_h$ bin; SFR$(M_h,z)$
+\end{itemize}
+FoF $b=0.15$; stars within $R_{200}$.
+\end{columns}
+\src{dyablo\_tools / dashboard\_dyablo\_reio; panels: fiducial run.}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{The original failure: galaxies \emph{or} reionization, not both}
+\begin{columns}[T]
+\column{0.3\textwidth}
+\includegraphics[width=\linewidth]{figs/fail_cf_csfrd.png}\\
+\includegraphics[width=\linewidth]{figs/fail_cf_xhii.png}
+\column{0.3\textwidth}
+\includegraphics[width=\linewidth]{figs/fail_h2_csfrd.png}\\
+\includegraphics[width=\linewidth]{figs/fail_h2_xhii.png}
+\column{0.38\textwidth}
+\footnotesize
+\textbf{Constant $\epsilon$} ($\dot\rho_*=\epsilon\,\rho/t_\mathrm{ff}$ above $n_\mathrm{th}=0.1$\,cm$^{-3}$):
+\begin{itemize}
+\item $\epsilon=0.03$, mech FB, 2--3$\times$ SN (left): \alert{on the Bouwens CSFRD}, but $\xHII(z=5)=0.1$--0.2.
+\item $\epsilon=0.01$, thermal, dyablo = RAMSES (right): CSFRD \alert{0.5\,dex too high}, still $\xHII(z=5)=0.3$--0.4. Global $\fesc=0.5\%$.
+\end{itemize}
+Tune on the galaxies $\Rightarrow$ late reionization; reionize $\Rightarrow$ too many stars.
+
+\medskip
+$\sqrt{n}$ $\epsilon$ + thermal FB (right, black): first run with $\xHII=0.96$ at $z=5$, but still 0.5\,dex too many stars.
+\end{columns}
+\src{Left: compare\_cf\_z5 (1st-order hydro era). Right: compare\_h2\_z5 (production hydro).}
+\end{frame}
+
+%---------------------------------------------------------------
+\section{Star formation recipe}
+
+\begin{frame}{SF recipe: $\epsilon_\mathrm{ff}$ rising as $\sqrt{n}$}
+\[
+\dot\rho_* = \epsilon(n)\,\frac{\rho}{t_\mathrm{ff}},\qquad
+\epsilon(n)=\min\!\left[0.03\left(\frac{n}{n_\mathrm{th}}\right)^{1/2},\,0.1\right],\qquad n_\mathrm{th}=0.1\,\mathrm{cm}^{-3}\ (+\ \text{overdensity cut})
+\]
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{itemize}
+\item Cap reached at $n\simeq1.1$\,cm$^{-3}$.
+\item Between threshold and cap: volumetric Schmidt law $\dot\rho_*\propto\rho^{2}$ instead of $\rho^{1.5}$.
+\item One parameter more than constant $\epsilon$; no turbulence tracking needed.
+\item \alert{Not derived}: slope 1/2 and cap are calibration choices.
+\end{itemize}
+\column{0.5\textwidth}
+\textbf{Why it can be defended at 150--250\,pc}
+\begin{itemize}
+\item A cell is a GMC complex. At fixed $\Delta x$ and $\sigma$:\\ $\alpha_\mathrm{vir}\propto\sigma^2/(G\rho\,\Delta x^2)\propto\rho^{-1}$.
+\item Turbulence-regulated (multi-free-fall) models: $\epsilon_\mathrm{ff}$ rises steeply as $\alpha_\mathrm{vir}$ falls.
+\item $\Rightarrow$ $\epsilon$ rising with cell density is the generic expectation; $\sqrt{n}$ is the minimal proxy when $\sigma_\mathrm{turb}$ is not tracked.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{SF efficiency recipes in the literature}
+\small
+\begin{tabular}{@{}p{0.27\linewidth}p{0.68\linewidth}@{}}
+\toprule
+constant $\epsilon_\mathrm{ff}\sim1$--3\% & Krumholz \& Tan 07, Krumholz+12; most cosmological runs (CoDa I--III, Agertz+13, \dots)\\
+turbulent: $\epsilon_\mathrm{ff}(\alpha_\mathrm{vir},\mathcal{M})$ & Padoan \& Nordlund 11, Hennebelle \& Chabrier 11, Federrath \& Klessen 12; used by Kimm+17, SPHINX (Rosdahl+18, 22), Kretschmer \& Teyssier 20\\
+$\epsilon_\mathrm{ff}(\alpha_\mathrm{vir})$ & Semenov, Kravtsov \& Gnedin 16, 18\\
+SFE rising with density / $\Sigma$ & Grudi\'c+18 (cloud scale); feedback-free starbursts at high density, Dekel+23\\
+observed $\epsilon_\mathrm{ff}$ & 0.3--3\%, wide cloud-to-cloud scatter (Lee+16, Utomo+18)\\
+\textbf{REDS} & $0.03$--$0.1$, rising as $\sqrt{n}$: between ``constant'' and ``turbulent'', without $\sigma_\mathrm{turb}$\\
+\bottomrule
+\end{tabular}
+
+\medskip
+Our cell-scale $\epsilon$ is an \emph{effective} efficiency over a 150--250\,pc region, not the cloud-scale $\epsilon_\mathrm{ff}$: comparing the numbers directly is not meaningful; the density dependence is.
+\end{frame}
+
+\begin{frame}{$\sqrt{n}$ vs constant $\epsilon$: fewer stars, leakier massive halos}
+\begin{columns}[T]
+\column{0.66\textwidth}
+\includegraphics[width=\linewidth]{figs/twins_smhm_fesc_z5.png}
+\column{0.33\textwidth}
+\small
+Twins at $z=5$ (mech, 2$\times$ SN, $t_\mathrm{SNII}=10$\,Myr, $M_\mathrm{max}=300$):
+
+\smallskip
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & $\sqrt{n}$ & const 0.03\\
+\midrule
+$M_*$ [$10^9$\,M$_\odot$] & 1.38 & 1.80\\
+global $\fesc$ & 0.061 & 0.039\\
+$\fesc(10^{9.5\text{--}10})$ & 0.091 & 0.035\\
+$\xHII(z=5)$ & \textbf{0.96} & 0.88\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+SF concentrated in the densest gas $\Rightarrow$ clustered SNe, clear channels in massive halos.
+
+\smallskip
+Caveat: constant $\epsilon$ gives the \emph{steeper} $\fesc(M_h)$ (closer to the CoDa target at $10^{10}$), but drops $\fesc(10^9)$ too.
+\end{columns}
+\src{compare\_twins\_z5.00. Also: the first run that reionized in time was $\sqrt{n}$ + thermal FB (\run{h2_epsn0.03c0.1}).}
+\end{frame}
+
+%---------------------------------------------------------------
+\section{Feedback}
+
+\begin{frame}{Mechanical SN feedback (Kimm \& Cen 2014): less resolution-dependent}
+\begin{columns}[T]
+\column{0.4\textwidth}
+\includegraphics[width=\linewidth]{figs/lmax9_csfrd.png}
+\column{0.58\textwidth}
+\footnotesize
+\textbf{Scheme:} each SN injects momentum into the host cell and its neighbours: the Sedov value if the cooling radius is resolved, else the terminal snowplough momentum ($\sim3\times10^5$\,km\,s$^{-1}$\,M$_\odot$ per $10^{51}$\,erg). The momentum delivered does not need the energy-conserving phase to be resolved (Kimm \& Cen 14, Kimm+15; scheme comparison Rosdahl+17; used in SPHINX).
+
+\medskip
+\textbf{Our tests} ($z=5$)
+\begin{itemize}
+\item Same resolution, thermal twin: $1.5\times$ the stars (2.1 vs $1.4\times10^9$\,M$_\odot$), same global $\fesc$.
+\item $\Delta x_\mathrm{min}\times2$ (level\_max 9): $M_*$ \alert{$\times1.5$ (mech)} vs \alert{$\times2.9$ (thermal)}; $\fesc$ drops in both.
+\end{itemize}
+$\Rightarrow$ mechanical kept.
+
+\medskip
+SN energy: $\eta_\mathrm{SN}=0.2$, $10^{51}$\,erg per $M_\mathrm{SNII}$ of stars formed; all SNe of a particle at $t_\mathrm{SNII}=10$\,Myr.
+\end{columns}
+\src{compare\_lmax9, fiducial\_twins.}
+\end{frame}
+
+%---------------------------------------------------------------
+\section{The way out: the MEGATREND}
+
+\begin{frame}{The MEGATREND (after MEGATRON)}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\small
+MEGATRON (RAMSES-RTZ, $\sim$5\,pc zooms; Katz+24, Choustikov+26): the model with the \emph{fewest} galaxies (high $\epsilon_\mathrm{ff}$ in lower-density gas + hypernovae) reionizes \emph{fastest}.
+
+\medskip
+\textbf{MEGATREND:} stronger SN feedback $\Rightarrow$
+\begin{center}
+\colorbox{good!15}{fewer stars \ $+$ \ higher $\fesc$ \ $+$ \ higher $\xHII$}
+\end{center}
+Works only if $\fesc$ rises faster than $1/M_*$:
+\[
+s\equiv\frac{d\log\fesc}{d\log M_*}<-1 .
+\]
+\begin{itemize}
+\item \textbf{partial} trend: $s<0$ ($\fesc$ anticorrelated with $M_*$), but more stars still win on $\xHII$;
+\item \textbf{full} trend: $s<-1$, $\xHII$ rises as $M_*$ falls.
+\end{itemize}
+\column{0.43\textwidth}
+\small
+Starting point (thermal vs mech, $\sqrt{n}$, $z=9$): $s=-0.8$ (ray-traced), $-0.5$ (M1) $\Rightarrow$ partial.
+
+\medskip
+MEGATRON timescale: burst $\to$ efficient LyC escape in 2.5\,Myr (HN), 4\,Myr (Bursty), 11\,Myr (Efficient). Late escape is wasted (our $\fesc$ is photon-weighted).
+
+\medskip
+At 150\,pc the birth cloud is one cell: photons are injected at full luminosity (implicit birth-cloud $\fesc=1$).
+\end{columns}
+\end{frame}
+
+\begin{frame}{Levers: SN energy and the IMF upper mass}
+\footnotesize
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Specific SN energy} ($\eta E_\mathrm{SNII}/M_\mathrm{SNII}$; degenerate in dyablo)
+
+\smallskip
+\begin{tabular}{@{}lll@{}}
+\toprule
+model & erg/M$_\odot$ & timing\\
+\midrule
+MEGATRON fiducial & $0.85\times10^{49}$ & 7--40\,Myr\\
+REDS base & $2\times10^{49}$ & $t_\mathrm{SNII}$\\
+\textbf{REDS snx2} & $\mathbf{4\times10^{49}}$ & 10\,Myr\\
+MEGATRON Bursty & $4.2\times10^{49}$ & 7--40\,Myr\\
+MEGATRON HN & $\lesssim3\times10^{49}$ & from 3.5\,Myr\\
+REDS snx4 / snx10 & $0.8$ / $2\times10^{50}$ & $t_\mathrm{SNII}$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+REDS base: $\eta=0.2$, $M_\mathrm{SNII}=10$\,M$_\odot$. snx2 $\approx$ MEGATRON Bursty ($5\times10^{51}$\,erg per SN), of the order of SPHINX's boosted SN rate.
+\column{0.48\textwidth}
+\textbf{BPASS v2.2.1 binary, Kroupa, $Z=0.001$: $M_\mathrm{max}$ 100 $\to$ 300} (as MEGATRON)
+\begin{itemize}
+\item $1.9\times$ the ionizing rate at 1\,Myr;
+\item $+38\%$ photons per M$_\odot$ over 200\,Myr;
+\item single-burst (SSP) emission instead of a 5\,Myr constant-SFR table: photons right after the burst, when $\fesc$ is highest.
+\end{itemize}
+\textbf{$t_\mathrm{SNII}$} (3 / 10 / 20\,Myr): weak lever in the box ($M_*\propto t_\mathrm{SNII}^{0.14}$); kept at 10\,Myr as an effective parameter.
+\end{columns}
+\end{frame}
+
+\begin{frame}{FB-strength campaign: does stronger FB give the MEGATREND?}
+\small
+All: production hydro, mechanical FB, $\eta_\mathrm{SN}=0.2$, BPASS SSP $M_\mathrm{max}=300$, $c_\mathrm{red}=0.01c$, to $z=5$.
+
+\medskip
+\begin{tabular}{@{}llll@{}}
+\toprule
+series & SF & $t_\mathrm{SNII}$ & SN energy\\
+\midrule
+\textbf{A} smooth (MEGATRON-like ``smooth'') & $\epsilon=0.03\sqrt{n/n_\mathrm{th}}\le0.1$, $n_\mathrm{th}=0.1$ & 10\,Myr & 2$\times$, 4$\times$, 10$\times$\\
+\textbf{B} bursty (MEGATRON-like ``bursty'') & $\epsilon=0.3$, $n_\mathrm{th}=10$ & 3\,Myr & 2$\times$, 5$\times$, 10$\times$\\
+\textbf{M} pair & as A, 4$\times$ SN & 10\,Myr & $M_\mathrm{max}$ 100 vs 300\\
+\bottomrule
+\end{tabular}
+
+\medskip
+Why B: in isolated $z=7$ discs (1e9--1e10\,M$_\odot$, 195\,pc) only the bursty recipe cleared its birth regions (transmission up to 0.98), so $\fesc$ has room to respond to FB.
+
+\medskip
+Diagnostics at $z=10.1, 9, 8.1, 7.3, 6.7, 5.9, 5$: $M_*$, $\fesc$ (ray-traced, M1), escaping rate, $\xHII$, and $s$ between neighbours.
+\end{frame}
+
+\begin{frame}{Result: a \emph{partial} MEGATREND}
+\centering
+\includegraphics[width=\linewidth]{figs/megatrend.png}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\small
+\begin{itemize}
+\item Stronger FB \alert{always} lowers $M_*$ and raises $\fesc$ (both series, every $z$).
+\item But $s=-0.3$ to $-0.8$ in series A: $\fesc$ saturates at 0.5--0.6; stronger FB mostly removes photons.
+\end{itemize}
+\column{0.5\textwidth}
+\small
+\begin{itemize}
+\item Full trend only in B at $z\ge7.3$ (10$\times$ vs 5$\times$, $s$ down to $-2.9$) and A 10$\times$ vs 4$\times$ at $z\ge8$; gone by $z\sim6$.
+\item B traps its photons ($\fesc$ 1--7\% at 2$\times$): 8--10$\times$ less ionization than A.
+\end{itemize}
+\end{columns}
+\src{fbw\_trend/fbtrend\_a*.txt; MEGATRON reference energies dotted.}
+\end{frame}
+
+\begin{frame}{So, closing in on the fiducial: more stars \emph{and} more $\xHII$}
+\begin{columns}[T]
+\column{0.36\textwidth}
+\includegraphics[width=\linewidth]{figs/fbwA_xhii.png}
+\column{0.36\textwidth}
+\includegraphics[width=\linewidth]{figs/mmax_xhii.png}
+\column{0.27\textwidth}
+\small
+\textbf{Along SN energy (series A, $z=5$):}\\
+10$\times$ $\to$ 4$\times$ $\to$ 2$\times$\\
+$M_*$: 0.06 $\to$ 0.27 $\to$ 1.4 $\times10^9$\\
+$\fesc$: 0.35 $\to$ 0.17 $\to$ 0.06\\
+$\xHII$: 0.14 $\to$ 0.41 $\to$ \textbf{0.96}\\
+$\Rightarrow$ ``more stars win''.
+
+\medskip
+\textbf{$M_\mathrm{max}$ 300 vs 100} (same $M_*$):
+$\xHII$ $\times1.8$--2 at all $z$ (0.41 vs 0.23 at $z=5$); $\fesc$ also higher (0.17 vs 0.14).
+\end{columns}
+\medskip
+\small The fiducial is the \emph{weakest} FB of series A (2$\times$ SN $\approx$ MEGATRON Bursty) with $M_\mathrm{max}=300$.
+\src{compare\_fbw\_A\_z5.00, compare\_fbw\_M\_z5.00.}
+\end{frame}
+
+\begin{frame}{Where the MEGATREND did show up: across recipe choices}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\includegraphics[width=\linewidth]{figs/path_xhii.png}
+\column{0.42\textwidth}
+\small
+Steps that gave \alert{fewer stars and more ionization}:
+\begin{itemize}
+\item 1st-order $\to$ production hydro: $-16\%$ stars, global $\fesc\times2.2$ (HI broken into clumps, clear sightlines).
+\item thermal + $M_\mathrm{max}$100 $\to$ mech + $M_\mathrm{max}$300: at $z=8.1$, $3.4\times$ fewer stars and higher $\xHII$.
+\item constant $\to$ $\sqrt{n}$ $\epsilon$: $0.77\times$ the stars, $\xHII$ 0.88 $\to$ 0.96.
+\end{itemize}
+Fiducial vs the first run that reionized ($\sqrt{n}$, thermal, $M_\mathrm{max}$100): same $\xHII(z)$ with \textbf{5$\times$ fewer stars} (1.4 vs $7.0\times10^9$\,M$_\odot$).
+\end{columns}
+\src{tables/averages. Two curves stop at $z\approx7.3$ (dashboard history); their $z=5$ values from the run index.}
+\end{frame}
+
+%---------------------------------------------------------------
+\section{The fiducial}
+
+\begin{frame}{The fiducial (\run{h2_eps0.03n0.5c0.1_mech_snx2_ssp300})}
+\begin{columns}[T]
+\column{0.6\textwidth}
+\includegraphics[width=\linewidth]{figs/dash_smhm_fesc_z5.9.png}\\
+\includegraphics[width=0.49\linewidth]{figs/dash_uvlf_z5.9.png}\hfill
+\includegraphics[width=0.49\linewidth]{figs/dash_gamma.png}
+\column{0.39\textwidth}
+\scriptsize
+$\sqrt{n}$ SF, mech FB 2$\times$ SN, $t_\mathrm{SNII}$ 10\,Myr, BPASS $M_\mathrm{max}$ 300, $c_\mathrm{red}=0.01c$.
+
+\smallskip
+\textcolor{good}{\textbf{OK}}
+\begin{itemize}
+\item $\xHII$: through Hoag+19 ($z\approx7.6$), 0.26 at $z=7$, 0.58 at $z=6$, 0.96 at $z=5$.
+\item UV LF on Bouwens ($-13$ to $-18$, $z\sim6$); CSFRD in the Bouwens band.
+\end{itemize}
+\textcolor{bad}{\textbf{Not OK}}
+\begin{itemize}
+\item $\tau_e=0.042$ (Planck $0.054\pm0.007$).
+\item $\Gamma$ 1--1.3\,dex low.
+\item SMHM 0.3--0.5\,dex above extrapolated Behroozi at $3\times10^9$--$10^{10}$.
+\item $\fesc(M_h)$ too flat: 0.5 at $10^8$ $\to$ 0.09 at $10^{10}$ (CoDa target: 0.5 at $10^9$, 0.02--0.05 at $10^{10}$).
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Consistency with RAMSES-RT (same ICs, same recipe)}
+\begin{columns}[T]
+\column{0.27\textwidth}
+\includegraphics[width=\linewidth]{figs/ramses_xhii.png}\\
+\includegraphics[width=\linewidth]{figs/ramses_csfrd.png}
+\column{0.72\textwidth}
+\centering\includegraphics[width=0.86\linewidth]{figs/ramses_smhm_fesc_z5.png}\raggedright
+\footnotesize
+\begin{itemize}
+\item Recipe ported to RAMSES-RT: $\sqrt{n}$ SF, Kimm \& Cen mech FB 2$\times$, $t_\mathrm{SNII}$ 10\,Myr, same BPASS SSP table, $c_\mathrm{red}=0.01c$, GLF.
+\item $M_*$ within 1--7\%, escaping photon rate within 2--12\% ($z=7.3$--5); same $\fesc(M_h)$. RAMSES reionizes slightly earlier ($z_{50}$ 6.41 vs 6.21).
+\item Hydro baseline ($\epsilon=0.01$, thermal) also matched. The comparison caught a porting bug (stars exploding 3--5 times).
+\end{itemize}
+\end{columns}
+\src{ramses\_box\_cmp\_fidmech\_c0.01.}
+\end{frame}
+
+%---------------------------------------------------------------
+\section{Robustness: $c_\mathrm{red}$ and box size}
+
+\begin{frame}{$c_\mathrm{red}$: 0.01\,$c$ $\to$ 0.1\,$c$}
+\begin{columns}[T]
+\column{0.6\textwidth}
+\includegraphics[width=\linewidth]{figs/crad_ratio.png}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{dyablo} & \multicolumn{2}{c}{RAMSES-RT}\\
+ & 0.01$c$ & 0.1$c$ & 0.01$c$ & 0.1$c$\\
+\midrule
+$z(\xHII=0.5)$ & 6.07 & 6.44 & 6.41 & 6.41\\
+$z(\xHII=0.9)$ & 5.09 & 5.63 & 5.25 & 5.67\\
+\bottomrule
+\end{tabular}
+\column{0.39\textwidth}
+\footnotesize
+$c_\mathrm{red}$ enters transport, RT time step and chemistry consistently.
+\begin{itemize}
+\item Galaxies: $M_*$ changes by $<7\%$; $\fesc(M_h)$ shape unchanged.
+\item Escaping photons: ratio 0.74--1.14, no trend.
+\item \alert{End of reionization $\Delta z\approx0.4$--0.5 earlier} at 0.1$c$ in both codes: I-fronts in the low-density IGM are slowed at 0.01$c$ (Ocvirk+19, Deparis+19). $\Gamma(z=5)$: 0.6\,dex higher.
+\item dyablo $\fesc$ gain: stars $<3$\,Myr (front breakout from the birth region).
+\end{itemize}
+Affordable with RT subcycling $f=1$ (85 node-h, 4\,cMpc/h).
+\end{columns}
+\src{Clean dyablo pair: \run{_raccel} vs \run{_crad0.1} (both reion\_accel); RAMSES: fidmech\_c0.01 vs c0.1.}
+\end{frame}
+
+\begin{frame}{Box size: 4 $\to$ 8\,cMpc/h (same resolution, same recipe)}
+\begin{columns}[T]
+\column{0.27\textwidth}
+\includegraphics[width=\linewidth]{figs/box_csfrd_z5.png}\\
+\includegraphics[width=\linewidth]{figs/box_xhii_z5.png}
+\column{0.72\textwidth}
+\centering\includegraphics[width=0.84\linewidth]{figs/box_smhm_fesc_z5.png}\raggedright
+\footnotesize
+\begin{itemize}
+\item 4\,cMpc/h is a median region: octants of the big box span 0.3--13$\times$ its $M_*$ ($z=8.4$: 9 halos $>10^{10}$\,M$_\odot$ in 8\,cMpc/h, none in 4).
+\item 8\,cMpc/h: CSFRD \alert{above Bouwens at $z\approx7$--10}; at $z=5$ $M_*$/volume $\times1.8$ but escaping photons only $\times1.1$ (massive halos: $\fesc\approx0.04$) $\Rightarrow$ $\xHII$ ahead at $z=7$--9, same by $z\sim6$.
+\item $\fesc(M_h)$ identical at $z=8.5$; at $z=5$ steeper above $10^{9.5}$ in the big box. PO: calibration boxes must be 8\,cMpc/h.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{8\,cMpc/h UV LF: the bright-end excess is mostly what JWST would not detect}
+\centering
+\includegraphics[width=\linewidth]{figs/boxC_mock_lf.png}
+\small
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{itemize}
+\item Intrinsic LF 2--3$\times$ above data at $M_\mathrm{UV}=-17.5$ to $-19.5$. Not halos (HMF = Tinker), not metallicity (0.2\,mag), not dust (needs 0.6--0.8\,mag at $M_*\sim10^8$).
+\end{itemize}
+\column{0.5\textwidth}
+\begin{itemize}
+\item Mock NIRCam (PSF, depth, detection, Kron): bright galaxies split into 3--15 sources, 0.3--0.7\,mag fainter $\Rightarrow$ detected LF on the data. Intrinsic sizes $\sim3\times$ too large (as THESAN).
+\end{itemize}
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Status}
+\small
+\textbf{Fiducial (redefined 30 Nov):} the calibrated model + three time-stepping switches that do not change the results (RT subcycling fraction $f=1$, \texttt{reion\_accel}, $\Delta a/a\le1\%$ per step).
+\begin{itemize}
+\item Validated: Iliev+09 Test 7 with production hydro ($f=1$: $x_\mathrm{HI}$ error 0.2\% median, no front shift); cosmological twin at 0.1$c$ ($\xHII(z)$ within $\Delta z=0.02$, $M_*$ $-$1 to $-$4\%, 2.6$\times$ cheaper).
+\item Trap found: \texttt{reion\_accel} with a 5\%/step $a$ growth delays the first stars and shifts the SF history by 2\% in $a$ ($-13\%$ $M_*$).
+\end{itemize}
+\textbf{Running}
+\begin{itemize}
+\item 8\,cMpc/h at 0.1$c$ with the new switches (8 nodes, $z\approx10.8$; projected 550--750 node-h).
+\item First full 4\,cMpc/h run of the redefined fiducial.
+\end{itemize}
+\textbf{Cost at 8\,cMpc/h, 0.1$c$:} dyablo $\sim$550--750 node-h; RAMSES-RT estimate 1150--1700 (CPU only; 4\,cMpc/h measured: 85 vs 144 node-h on 8 nodes).
+\end{frame}
+
+\begin{frame}{Open questions (for discussion)}
+\begin{enumerate}
+\item \textbf{$\fesc(M_h)$ too flat.} 0.5 $\to$ 0.05--0.09 from $10^8$ to $10^{10}$\,M$_\odot$ (8\,cMpc/h slightly steeper). What sets the mass dependence in SPHINX / MEGATRON? Is it reachable at 150\,pc, where the birth cloud is one cell?
+\item \textbf{$\Gamma$ 1\,dex and $\tau_e$ 0.012 low, while $\xHII(z)$ is fine.} Post-overlap emissivity, mean free path / LLS, clumping, or $c_\mathrm{red}$ (0.1$c$ raises $\Gamma$ by 0.6\,dex)?
+\item \textbf{Bursty SF traps photons} at our resolution ($\fesc$ 1--7\%). Physical, or a resolution artefact? Would pre-SN feedback (radiation pressure, winds) change the A/B picture?
+\item \textbf{Massive halos in 8\,cMpc/h:} too much SF at $z=7$--10 and low $\fesc$. Weaker SF in big halos? Which lever?
+\item \textbf{$t_\mathrm{SNII}$, SN energy as effective parameters:} acceptable for a reionization calibration?
+\item \textbf{(last) RAMSES-RT vs dyablo response to $c_\mathrm{red}$:} at 0.1$c$ dyablo makes 2--7\% \emph{fewer} stars and slightly higher $\fesc$; RAMSES makes 2--6\% \emph{more} stars and 13--18\% \emph{lower} $\fesc$ (same namelist apart from $c_\mathrm{red}$). Reionization histories agree. Which one is the expected response?
+\end{enumerate}
+\end{frame}
+
+%---------------------------------------------------------------
+\appendix
+\section{Backup}
+
+\begin{frame}{Backup: RT subcycling, $\Delta a$ and \texttt{reion\_accel}}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\includegraphics[width=\linewidth]{figs/da_test.png}
+\column{0.43\textwidth}
+\small
+Global step: $dt=\min(dt_\mathrm{cosmo},dt_\mathrm{hydro},dt_\mathrm{part})$, then RT + chemistry subcycled with the gas frozen: $dt=\min(dt,\max(f\,dt,dt_\mathrm{rad}))$.
+
+\medskip
+At 0.01$c$, $f=0.25$, the pre-first-star steps were RT-limited to 1.25\% growth in $a$. \texttt{reion\_accel} (no RT before the first star) or $f=1$ remove that limit, and $\Delta a/a$ = 5\% delays the first star from $a=0.0493$ to 0.0516 $\Rightarrow$ SF history 2\% late in $a$ ($-13\%$ $M_*$).
+
+\medskip
+$\Delta a/a\le1\%$ restores it (left: 4\,cMpc/h and 8\,cMpc/h). Cost: +0.2\% steps.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Backup: $\fesc$ vs stellar age, 0.01$c$ vs 0.1$c$}
+\centering
+\includegraphics[width=0.95\linewidth]{figs/crad_fesc_age.png}
+\end{frame}
+
+\begin{frame}{Backup: FB trend at $z=9$ (per run)}
+\centering
+\includegraphics[width=\linewidth]{figs/fbtrend_z9.png}
+\end{frame}
+
+\begin{frame}{Backup: 8\,cMpc/h intrinsic UV LF, $z=8.5$--7.3}
+\centering
+\includegraphics[width=0.9\linewidth]{figs/box_uvlf.png}
+\end{frame}
+
+\end{document}

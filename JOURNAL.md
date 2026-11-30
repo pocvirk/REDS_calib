@@ -2,6 +2,10 @@
 
 Recipe labels as in the README: `<SF>_<FB>[_snx<k>]_t<t_SNII>[_<hydro>]`.
 
+## 2026-11-30 (later): telecon slides
+- `talks/2026-12-01_calibration_telecon/talk.pdf` (beamer): the calibration story for the 2026-12-01 telecon. New figures: MEGATREND summary vs SN energy (`megatrend.png`), c_red 0.1c/0.01c ratios for both codes (`crad_ratio.png`), x_HII(z) along the path to the fiducial (`path_xhii.png`), fiducial 4 vs 8 cMpc/h at z = 5 (`box_*_z5.png`).
+- New numbers on the way: at 0.1c both codes end reionization Delta z ~ 0.4-0.5 earlier (z(x_HII = 0.9): dyablo 5.09 -> 5.63, RAMSES 5.25 -> 5.67) with the same escaping photon budget (I-front speed in the IGM at reduced c). 8 cMpc/h at z = 5: M* per volume x1.8 but escaping photons x1.1 (f_esc ~0.04 in > 1e10 Msun halos), x_HII 0.94 vs 0.96; f_esc(Mh) steeper above 1e9.5 than in 4 cMpc/h.
+
 ## 2026-11-30: fiducial redefined; dyablo vs RAMSES cost at 8 cMpc/h, 0.1 c
 - **PO: the fiducial is now the calibration run + `da = 1.01`, `rt_subcycling_dt_fraction = 1`, `reion_accel = true`** (ini `inis/fiducial/fiducial_production_template.ini`). The calibration run itself is "fiducial v1". [`FIDUCIAL_SETUP.md`](FIDUCIAL_SETUP.md) updated. No full 4 cMpc/h run of the new fiducial yet.
 - da test plot (`comparisons/compare_da_test.png`): with da 1.01, reion_accel tracks v1 (star count 1.00-1.05 of v1 from a = 0.07 to 0.077); with da 1.05 it stays 13-15% low to z = 5. Box C 0.1 c (all three switches) sits at 0.94-1.00 of box C 0.01c from a = 0.058 to 0.085, x_HII 10-15% higher.
