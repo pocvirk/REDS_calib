@@ -519,11 +519,33 @@ Affordable with RT subcycling $f=1$ (85 node-h, 4\,cMpc/h).
 \centering\includegraphics[width=0.82\linewidth]{figs/boxC_crad.png}\raggedright
 \scriptsize
 \begin{itemize}
-\item 0.1$c$ run at $z=8.54$, stalled in the queue (project at 104\% of allocation). Runtime averages; dashboard pending.
+\item 0.1$c$ run at $z=8.54$, stalled in the queue (project at 104\% of allocation). Runtime averages; dashboards at $z=9$: next slide.
 \item $z=9$: $\xHII$ 0.081 $\to$ \alert{0.107} ($\times1.33$; 4\,cMpc/h: $\times1.07$), stars formed $\times0.95$ (4\,cMpc/h: $\times0.96$).
 \item Same sign as 4\,cMpc/h (fewer stars, more ionization $\Rightarrow$ more photons escape), but earlier and stronger.
 \item Caveat: the 8\,cMpc/h pair also differs in $\Delta a$, \texttt{reion\_accel}, $f$ (no effect on $\xHII$ in 4\,cMpc/h: 0.175 vs 0.173).
 \end{itemize}
+\end{frame}
+
+\begin{frame}{8\,cMpc/h, $z=9$: same escaping photons, more ionization at 0.1$c$}
+\begin{columns}[T]
+\column{0.68\textwidth}
+\includegraphics[width=\linewidth]{figs/boxC_crad_smhm_fesc_z9.png}
+\column{0.31\textwidth}
+\includegraphics[width=\linewidth]{figs/boxC_crad_uvlf_z9.png}
+\end{columns}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$z=9$ & $M_*$ in halos & $\dot N_\mathrm{int}$ & global $\fesc$ (ray-traced) & $\dot N_\mathrm{esc}$ & $\xHII$\\
+\midrule
+0.1$c$ / 0.01$c$ & 0.95 & 0.91 & 0.156 / 0.141 & \textbf{1.01} & \alert{1.33}\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+SMHM, $\fesc(M_h)$ and UV LF overlap. Same photon output, 33\% more ionized volume $\Rightarrow$ the gain is in the \emph{transport}
+(I-fronts in low-density gas are speed-limited at 0.01$c$; Deparis+19), as found in 4\,cMpc/h at the end of reionization.
+\src{comparisons/compare\_boxC\_crad\_z9.00 (dashboards of both runs at $a=0.1000$).}
 \end{frame}
 
 \begin{frame}{8\,cMpc/h UV LF: the bright-end excess is mostly what JWST would not detect}
