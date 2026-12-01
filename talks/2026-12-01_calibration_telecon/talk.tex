@@ -515,6 +515,17 @@ Affordable with RT subcycling $f=1$ (85 node-h, 4\,cMpc/h).
 \end{columns}
 \end{frame}
 
+\begin{frame}{8\,cMpc/h at 0.1$c$ (to $z=8.5$): the early $\xHII$ gain is larger than in 4\,cMpc/h}
+\centering\includegraphics[width=0.82\linewidth]{figs/boxC_crad.png}\raggedright
+\scriptsize
+\begin{itemize}
+\item 0.1$c$ run at $z=8.54$, stalled in the queue (project at 104\% of allocation). Runtime averages; dashboard pending.
+\item $z=9$: $\xHII$ 0.081 $\to$ \alert{0.107} ($\times1.33$; 4\,cMpc/h: $\times1.07$), stars formed $\times0.95$ (4\,cMpc/h: $\times0.96$).
+\item Same sign as 4\,cMpc/h (fewer stars, more ionization $\Rightarrow$ more photons escape), but earlier and stronger.
+\item Caveat: the 8\,cMpc/h pair also differs in $\Delta a$, \texttt{reion\_accel}, $f$ (no effect on $\xHII$ in 4\,cMpc/h: 0.175 vs 0.173).
+\end{itemize}
+\end{frame}
+
 \begin{frame}{8\,cMpc/h UV LF: the bright-end excess is mostly what JWST would not detect}
 \centering
 \includegraphics[width=\linewidth]{figs/boxC_mock_lf.png}
@@ -558,7 +569,7 @@ $\Rightarrow$ the bright-end excess of the intrinsic LF moves onto the data once
 \end{itemize}
 \textbf{Running}
 \begin{itemize}
-\item 8\,cMpc/h at 0.1$c$ with the new switches (8 nodes, $z\approx10.8$; projected 550--750 node-h).
+\item 8\,cMpc/h at 0.1$c$ with the new switches (8 nodes): at $z=8.54$ (160 node-h), now stalled in the queue (project over allocation $\Rightarrow$ low priority).
 \item First full 4\,cMpc/h run of the redefined fiducial.
 \end{itemize}
 \textbf{Cost at 8\,cMpc/h, 0.1$c$:} dyablo $\sim$550--750 node-h; RAMSES-RT estimate 1150--1700 (CPU only; 4\,cMpc/h measured: 85 vs 144 node-h on 8 nodes).
