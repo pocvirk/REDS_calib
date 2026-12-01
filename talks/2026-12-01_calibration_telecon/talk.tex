@@ -625,7 +625,7 @@ $X_{8192}$, half load per GPU & 1.25 & 1.25 & 1.25\\
 \begin{itemize}
 \item \textbf{Base:} box C 0.1$c$ projected 550--750 node-h (running, $z\approx10.8$; same pace as box C 0.01$c$, 392 node-h).
 \item \textbf{$S_\mathrm{steps}$} is the big unknown: global time step set by the hottest SN cells anywhere in the box. 4$\to$8\,cMpc/h measured $1.5\times$ (0.01$c$, full run) and $2.5\times$ (0.1$c$, $f=1$, to $z\approx11$); expected to saturate with box size.
-\item \textbf{$W_\mathrm{step}$:} pure-DM weak scaling 8$\to$4096 nodes $4.3\times$ per step; gravity is 20--25\% of our loop, the rest is neighbour-only.
+\item \textbf{$W_\mathrm{step}$:} pure-DM weak scaling 1$\to$512 nodes $4.3\times$ per step (beyond: extrapolated); gravity is 20--25\% of our loop, the rest is neighbour-only.
 \item \textbf{$X_{8192}$:} MG time unchanged (same 32768 GPUs), the rest $\sim2\times$ faster: step time $\times0.62$, node-h $\times1.25$ (more if the non-MG part scales worse than ideal).
 \item Per-level time steps would remove most of $S_\mathrm{steps}$ (major development).
 \end{itemize}
