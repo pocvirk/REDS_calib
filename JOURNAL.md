@@ -522,3 +522,15 @@ c_rad 0.01c (closest MEGATRON recipe: smooth). 4 cMpc/h; each twin changes one t
 - hydro_notes: RK2-averaging hypothesis tested and rejected ([hydro] rk2_average=eint identical to production); RAMSES beta 0 also
   heats the infall at z=2 (numbers given); eta=3e-3 candidate + Fig. ladder2; caveat updated; amssymb for \lesssim.
 - PO: pancake fix deferred ("a battle for another day"); production unchanged.
+
+## 2026-12-03
+- fid2 mech + thermal twins (4 cMpc/h, da 1.01, f 1, reion_accel) reached z = 5 (fid2 chains moved to the develop QOS on 12-02 while
+  batch jobs sat on the overuse priority penalty). Dashboards at v1's 8 redshifts; comparisons/compare_fid2_z{5.0,5.9,7.33}.
+  fid2 mech = v1 within noise: x_HII(z=6) 0.587 vs 0.583, z(x=0.5) 6.24 vs 6.21, x(z=5) 0.953 vs 0.956, M*(z=5) 1.30e9 vs 1.38e9 Msun,
+  global fesc_RT 0.066 vs 0.061 -> the cheaper settings change nothing physical.
+  fid2 thermal vs mech: 1.7x M* at z=5 (2.25e9), Ndot_int +19%, same global fesc_RT (0.066); earlier reionization,
+  z(x=0.5) 6.52 vs 6.24, x(z=5) 0.998 vs 0.953. UV LFs overlap at z=5.9.
+- New dashboard product (dyablo_tools levels.py, halo_levels.py; uncommitted there): AMR level of cells within R200 vs Mh
+  (min/max/mean/median, gas-mass-weighted median; right axis = physical dx). 4 cMpc/h, z=5: halos < 3e7 Msun at level 8 (970 pc),
+  1e8-2e10 Msun median level 9 (485 pc), level 10 (243 pc) present in halos > 3e8 but the mass-weighted median reaches 10 only in the
+  top bin (~4e10 Msun). dashboards/*/halo_levels_z=*.png.
