@@ -538,3 +538,7 @@ c_rad 0.01c (closest MEGATRON recipe: smooth). 4 cMpc/h; each twin changes one t
   level within R200; right panel = halos with stars). fid2 mech z=5: 100% at level 10 above ~6e8 Msun, 90% at 10^8.5-8.75,
   32-71% at 10^8-8.5, <=2% below 1e8 (11-14% of the few star-hosting ones). By design of the quasi-Lagrangian criterion
   (mass_refine = 16 x mean coarse-cell mass, RAMSES-style M_eff ~ 2 M_tot): a level-9 cell (2.9 ckpc) must hold ~4e6 Msun effective.
+- Third panel (PO): star-forming halos (star < 1 Myr within R200), halo_maxlevel_sf_z=*.png. fid2 mech, fraction at level 10:
+  z=7.33, 1e8-3e8 Msun: all 0.26, hosting stars 0.27, forming<10 Myr 0.56, forming<1 Myr 0.83 (n=6); 3e8-1e9: 0.79/0.79/0.84/0.95.
+  z=5, 1e8-3e8: 0.46/0.56/0.89/0.88. Supports PO's idea: cells reach level_max while stars form, then coarsen after feedback.
+  Few halos form stars within 1 Myr (21/58/105 at z=10.1/7.3/5): small-number statistics below 1e8 Msun.
