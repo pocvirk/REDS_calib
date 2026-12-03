@@ -534,3 +534,7 @@ c_rad 0.01c (closest MEGATRON recipe: smooth). 4 cMpc/h; each twin changes one t
   (min/max/mean/median, gas-mass-weighted median; right axis = physical dx). 4 cMpc/h, z=5: halos < 3e7 Msun at level 8 (970 pc),
   1e8-2e10 Msun median level 9 (485 pc), level 10 (243 pc) present in halos > 3e8 but the mass-weighted median reaches 10 only in the
   top bin (~4e10 Msun). dashboards/*/halo_levels_z=*.png.
+- PO question: do all halos, even small ones, reach level_max? New plot halo_maxlevel_z=*.png (per Mh bin, fraction of halos by finest
+  level within R200; right panel = halos with stars). fid2 mech z=5: 100% at level 10 above ~6e8 Msun, 90% at 10^8.5-8.75,
+  32-71% at 10^8-8.5, <=2% below 1e8 (11-14% of the few star-hosting ones). By design of the quasi-Lagrangian criterion
+  (mass_refine = 16 x mean coarse-cell mass, RAMSES-style M_eff ~ 2 M_tot): a level-9 cell (2.9 ckpc) must hold ~4e6 Msun effective.
