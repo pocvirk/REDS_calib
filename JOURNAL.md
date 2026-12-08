@@ -2,6 +2,10 @@
 
 Recipe labels as in the README: `<SF>_<FB>[_snx<k>]_t<t_SNII>[_<hydro>]`.
 
+## 2026-12-08: box C c_rad 0.1c reached z = 5
+- `boxC_h2_eps0.03n0.5c0.1_mech_snx2_ssp300_crad0.1` (8 cMpc/h, 8 nodes, f = 1) done to z = 5 (31 jobs incl. a dead-watcher restart on 12-07).
+- vs 0.01c (`comparisons/compare_boxC_crad_z5.9`, `_z5.0`): x_HII(z = 7 / 6 / 5.5 / 5) = 0.50 / 0.96 / 1.00 / 1.00 at 0.1c vs 0.32 / 0.60 / 0.78 / 0.94 at 0.01c; z(x = 0.5) = 6.99 vs 6.29; 0.1c overlaps at z(x = 0.99) = 5.89, 0.01c never reaches 0.99 by z = 5. Gamma_ion(z = 5) 4.3e-13 vs 6.8e-14 s^-1.
+
 ## 2026-11-30 (later): telecon slides
 - `talks/2026-12-01_calibration_telecon/talk.pdf` (beamer): the calibration story for the 2026-12-01 telecon. New figures: MEGATREND summary vs SN energy (`megatrend.png`), c_red 0.1c/0.01c ratios for both codes (`crad_ratio.png`), x_HII(z) along the path to the fiducial (`path_xhii.png`), fiducial 4 vs 8 cMpc/h at z = 5 (`box_*_z5.png`).
 - z = 5 dashboards done for `h2_eps0.03_mech_snx2` and `h2_eps0.03n0.5c0.1_mech_snx2` (production hydro, M_max 100): x_HII 0.30 / 0.44. Path to the fiducial at z = 5 (M* [1e9], global f_esc, escaping [1e52/s], x_HII): const 0.01 thermal 11.0 / 0.006 / 6.0 / 0.31; const 0.03 mech 2x 1.81 / 0.023 / 5.0 / 0.30; sqrt(n) thermal 6.98 / 0.035 / 34.5 / 0.96; sqrt(n) mech 2x 1.19 / 0.052 / 7.6 / 0.44; fiducial (M_max 300 SSP) 1.38 / 0.061 / 16.9 / 0.96. const -> sqrt(n) at mech 2x is a full MEGATREND step (0.66x stars, f_esc x2.3, more x_HII); M_max 300 then gives x2.2 escaping photons at ~same M*.
