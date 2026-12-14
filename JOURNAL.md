@@ -2,6 +2,11 @@
 
 Recipe labels as in the README: `<SF>_<FB>[_snx<k>]_t<t_SNII>[_<hydro>]`.
 
+## 2026-12-14: young-star refinement (fid2_ysr15n1) to z = 5
+- New dyablo switch `[amr] refine_young_stars` (REDS_hydro 30df34c2): blocks with stars < 15 Myr (+ neighbours) held at level 10. Box B twin of fid2.
+- z = 5: stars -5%, global f_esc 0.066 -> 0.093 (ray-traced), reionization earlier by dz 0.2-0.5 (x_HII 0.956 -> 0.994 at z = 5); early (z > 8) +24-35% stars in small halos with unchanged f_esc. Cost ~1.3x.
+- `comparisons/compare_ysr/` (full dashboards z = 10.11-5), `maps/ysr15n1_vs_fid2/` (44 halo maps: N_H + stars, T, x_HI, AMR level).
+
 ## 2026-12-08: box C c_rad 0.1c reached z = 5
 - `boxC_h2_eps0.03n0.5c0.1_mech_snx2_ssp300_crad0.1` (8 cMpc/h, 8 nodes, f = 1) done to z = 5 (31 jobs incl. a dead-watcher restart on 12-07).
 - vs 0.01c (`comparisons/compare_boxC_crad_z5.9`, `_z5.0`): x_HII(z = 7 / 6 / 5.5 / 5) = 0.50 / 0.96 / 1.00 / 1.00 at 0.1c vs 0.32 / 0.60 / 0.78 / 0.94 at 0.01c; z(x = 0.5) = 6.99 vs 6.29; 0.1c overlaps at z(x = 0.99) = 5.89, 0.01c never reaches 0.99 by z = 5. Gamma_ion(z = 5) 4.3e-13 vs 6.8e-14 s^-1.
