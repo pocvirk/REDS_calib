@@ -126,6 +126,9 @@ fixed recipe, see `JOURNAL.md`).
 | `h2_eps0.03n0.5c0.1_mech_snx2_ssp300_lmax9`, `h2_eps0.03n0.5c0.1_snx2_ssp300_lmax9` | **h2** | same | mech / thermal | level_max 9 (2.9 ckpc): mech M* x1.5, thermal x2.9 at z = 5 -> mech kept; **done**; `comparisons/compare_lmax9` |
 | `boxC_h2_eps0.03n0.5c0.1_mech_snx2_ssp300_crad0.1` | **h2** | same | same | 8 cMpc/h at **0.1 c**, f 1, reion_accel, **da 1.01**, 8 nodes; **running** since 2026-11-29 14:12 (~850 node-h) |
 | `boxC_h2_eps0.03n0.5c0.1_mech_snx2_ssp300` | **h2** | 0.03 (n/n_th)^0.5 <= 0.1 | mech, 2x SN, t10, M_max 300 | fiducial follow-up: **8 cMpc/h box** (512^3, levels 7-11, same resolution), 8 nodes; running (z ~ 6.1); 2.8x the stars per volume of the 4 cMpc/h fiducial at z 8.4, see `comparisons/box_size_4_vs_8mpc/`; bright-end UV LF excess explained by JWST-like detection (`comparisons/boxC_lf_postproc/`) |
+| `RAMSES_nosub_c0.01` (riker `nosub_c0.01_pool`) | RAMSES | fidmech twin | mech, 2x SN, t10 | RAMSES-RT **rt_nsubcycle 1**, 0.01 c, riker 4 nodes; **done (z = 5), x_HII 0.924** (twin 0.993); `comparisons/compare_ramses_nosub` (2026-12-16, riker Claude) |
+| `RAMSES_nosub_c0.01_nsub100ctrl` (riker `sub100_c0.01_pool`) | RAMSES | fidmech twin | mech, 2x SN, t10 | rt_nsubcycle 100 control = 2nd realization of the Frontier c0.01 twin (512 vs 448 ranks); **done (z = 5), x_HII 0.992** |
+| riker `sub100_c0.1_pool`, `nosub_c0.1_pool` | RAMSES | fidmech twin | mech, 2x SN, t10 | 0.1 c, rt_nsubcycle 100 (**done**) / 1 (**running**, a = 0.10 on 2026-12-16) |
 
 ## Updating
 

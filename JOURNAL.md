@@ -551,3 +551,13 @@ c_rad 0.01c (closest MEGATRON recipe: smooth). 4 cMpc/h; each twin changes one t
   z=7.33, 1e8-3e8 Msun: all 0.26, hosting stars 0.27, forming<10 Myr 0.56, forming<1 Myr 0.83 (n=6); 3e8-1e9: 0.79/0.79/0.84/0.95.
   z=5, 1e8-3e8: 0.46/0.56/0.89/0.88. Supports PO's idea: cells reach level_max while stars form, then coarsen after feedback.
   Few halos form stars within 1 Myr (21/58/105 at z=10.1/7.3/5): small-number statistics below 1e8 Msun.
+
+## 2026-12-16 (riker Claude): RAMSES-RT rt_nsubcycle 1 vs 100 at 0.01 c (`comparisons/compare_ramses_nosub/`)
+- Runs on OLCF riker (CPU, 4 nodes each), namelists = the Frontier fidmech twins except rt_nsubcycle; default per-rank SF RNG
+  (the KB's sf_rng_key 'cell' runs were dropped: all-or-nothing SF per cell, x_HII(z=5) 0.26-0.39). The riker nsub100 rerun is a 2nd
+  realization of the Frontier c0.01 twin: x_HII agrees to ~1%.
+- c0.01: nsub1 has the same M* (1.29e9 vs 1.24/1.29e9 Msun at z=5), global f_esc and photons escaping R200 as nsub100, but reionizes
+  later: x_HII 0.47 vs 0.62 at z=6.14, 0.924 vs 0.992 at z=5.
+- Box photon budget (dN_HII + rec_B + dN_gamma) / emitted: nsub1 0.99-1.03, both nsub100 realizations 1.09-1.14 from z=13 on ->
+  subcycled RT gains ~10% photons at 0.01 c (Joki's hypothesis, direction: photon creation). f_esc vs stellar age: no difference.
+- c0.1: nsub100 done, nsub1 running (a=0.10); verdict on the c_rad trend pending.
