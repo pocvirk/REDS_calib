@@ -561,3 +561,11 @@ c_rad 0.01c (closest MEGATRON recipe: smooth). 4 cMpc/h; each twin changes one t
 - Box photon budget (dN_HII + rec_B + dN_gamma) / emitted: nsub1 0.99-1.03, both nsub100 realizations 1.09-1.14 from z=13 on ->
   subcycled RT gains ~10% photons at 0.01 c (Joki's hypothesis, direction: photon creation). f_esc vs stellar age: no difference.
 - c0.1: nsub100 done, nsub1 running (a=0.10); verdict on the c_rad trend pending.
+
+## 2026-12-16 (16:30, riker Claude): correction + c0.1 interim, RAMSES-RT rt_nsubcycle 1 vs 100 (`comparisons/compare_ramses_nosub/`)
+- Correction to the entry above: the budget overcounted photons in flight (RAMSES-RT writes rt_c x N_p; read as a density, x1.25 at
+  0.01 c). Corrected c0.01 closure: nsub1 1.00-1.02; nsub100 1.13-1.14 at z 9-7.3, 1.08 / 1.07 (riker / Frontier) at z = 5.
+- c0.1 (nsub100 riker + Frontier twin to z = 5, nsub1 to z = 7.33): nsub1 closure 1.00-1.02; nsub100 0.72-0.80 before z ~ 9 (photon
+  loss), 0.89-0.90 at z = 7.33, ~1.01 at z = 5 -> the subcycling error changes sign with c_rad (gain at 0.01 c, loss at 0.1 c).
+- z = 7.33, 0.01 c -> 0.1 c: nsub100 x_HII 0.24 -> 0.16, M* +6% (the RAMSES trend); nsub1 x_HII 0.18 -> 0.22, M* -0.7% (dyablo: x_HII
+  0.20 -> 0.21, M* down). Verdict waits for nsub1 c0.1 at z = 5 (~1 day).
