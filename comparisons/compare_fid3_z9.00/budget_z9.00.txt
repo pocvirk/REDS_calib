@@ -1,0 +1,29 @@
+== fid2 mech t10 z=8.9998 box 5.96 cMpc: 3882 halos, M* 4.714e+07 Msun, Ndot_int 1.871e+53, Ndot_esc(RT) 5.806e+52 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 4.714e+07, Ndot_esc 5.806e+52
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    2303 |    0.009 |          0.014 |          0.030 |    0.672 | -11.44
+    7.5- 8.0 |    1101 |    0.068 |          0.129 |          0.200 |    0.482 | -11.72
+    8.0- 8.5 |     388 |    0.249 |          0.251 |          0.356 |    0.439 | -12.15
+    8.5- 9.0 |      76 |    0.283 |          0.203 |          0.207 |    0.316 | -13.34
+    9.0- 9.5 |      13 |    0.292 |          0.212 |          0.152 |    0.222 | -14.15
+    9.5-10.0 |       1 |    0.098 |          0.190 |          0.055 |    0.090 | -15.93
+== fid2+ysr15n1 mech t10 (old Poisson) z=8.9999 box 5.96 cMpc: 3975 halos, M* 5.648e+07 Msun, Ndot_int 1.760e+53, Ndot_esc(RT) 6.577e+52 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 5.648e+07, Ndot_esc 6.577e+52
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    2397 |    0.016 |          0.009 |          0.017 |    0.677 | -11.10
+    7.5- 8.0 |    1095 |    0.072 |          0.168 |          0.248 |    0.551 | -11.49
+    8.0- 8.5 |     397 |    0.288 |          0.285 |          0.318 |    0.417 | -12.43
+    8.5- 9.0 |      73 |    0.292 |          0.209 |          0.219 |    0.392 | -13.07
+    9.0- 9.5 |      12 |    0.280 |          0.238 |          0.154 |    0.242 | -14.33
+    9.5-10.0 |       1 |    0.053 |          0.092 |          0.045 |    0.183 | -15.05
+== fid3 mech t10 z=8.9998 box 5.96 cMpc: 3945 halos, M* 5.524e+07 Msun, Ndot_int 1.658e+53, Ndot_esc(RT) 5.880e+52 ph/s; Ndot_int in halos with fesc_RT nan: 0.000
+   per (4 cMpc/h)^3: M* 5.524e+07, Ndot_esc 5.880e+52
+   log Mh bin  | n halos | M* share | Ndot_int share | Ndot_esc share | <fesc_RT> (N-weighted) | brightest M_UV
+    7.0- 7.5 |    2368 |    0.017 |          0.027 |          0.050 |    0.665 | -11.28
+    7.5- 8.0 |    1098 |    0.069 |          0.138 |          0.211 |    0.545 | -11.39
+    8.0- 8.5 |     395 |    0.288 |          0.269 |          0.324 |    0.427 | -12.55
+    8.5- 9.0 |      70 |    0.273 |          0.181 |          0.182 |    0.356 | -13.16
+    9.0- 9.5 |      13 |    0.284 |          0.244 |          0.177 |    0.257 | -14.46
+    9.5-10.0 |       1 |    0.069 |          0.141 |          0.056 |    0.140 | -15.42
+wrote compare_fid3_z9.00/budget_z9.00.png
+wrote compare_fid3_z9.00/budget_z9.00_fesc.png

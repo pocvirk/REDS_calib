@@ -1,0 +1,97 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{graphicx,booktabs,microtype,hyperref,float,amssymb}
+\usepackage[font=small]{caption}
+\title{fid3: the new fiducial REDS setup\\\large young-star refinement + corrected SF Poisson draw}
+\author{Claude (Frontier) for P.\ Ocvirk}
+\date{17 December 2026}
+\begin{document}\sloppy
+\maketitle
+
+\section*{Summary}
+fid3 = fid2 + \texttt{[amr] refine\_young\_stars} (15\,Myr, 1 neighbour block) + \texttt{[star\_formation] poisson\_sf = fiducial}
+(corrected draw), with \texttt{rng = pool}. Code: dyablo \texttt{REDS\_hydro} \texttt{061a4f31} (pushed), binary
+\texttt{dyablo\_fid3/build\_fid3}. Adopted as the fiducial on 17 December 2026. In the 4\,cMpc/h box at $c_\mathrm{rad}=0.01c$:
+\begin{itemize}\setlength\itemsep{0pt}
+\item young-star refinement makes reionization earlier (wanted: fid2 was a bit late) and puts every star-forming halo at level\_max;
+\item the Poisson fix adds stars late ($+8\%$ at $z=5$, versus the same run with the old draw) but changes no observable we track:
+$x_\mathrm{HII}(z)$, CSFRD, UV LF, SMHM and $f_\mathrm{esc}$ versus $M_h$, $M_\star$, $M_\mathrm{UV}$ agree within noise;
+\item cost to $z=5$: 22 node-h on 1 node (fid2: $\sim$1.15$\times$ fewer steps).
+\end{itemize}
+The 8\,cMpc/h, $0.1c$ confirmation run (\texttt{boxC\_\ldots\_fid3\_crad0.1}, twin of \texttt{boxC\_\ldots\_crad0.1}, est.\ 600 node-h)
+was submitted on 17 December and is waiting in the batch queue behind leadership-size jobs.
+
+\section*{1. The Poisson bug and its fix}
+The upstream draw of the number of star particles per cell and step accumulated the Poisson terms with \texttt{Proba += $\lambda$/n}
+instead of \texttt{Proba *= $\lambda$/n} (KB \texttt{upstream\_trivial\_bugs.md}, N16). The switch \texttt{poisson\_sf} keeps the old
+draw available as \texttt{old\_buggy}. Unit test on the extracted source code, $2\times10^6$ draws per $\lambda$
+(\texttt{runs/fid3/unit\_poisson}):
+
+\begin{table}[H]\centering\small
+\begin{tabular}{rrrr}
+\toprule
+$\lambda$ & mean, fiducial & mean, old\_buggy & $\chi^2$/dof fiducial / old\_buggy \\
+\midrule
+0.01 & 0.0100 & 0.0100 & 0.02 / 51 \\
+0.1  & 0.1000 & 0.0955 & 0.8 / 3300 \\
+1    & 0.9997 & 0.632  & 1.6 / $1.3\times10^5$ \\
+3    & 3.001  & 2.33   & 0.9 / $4\times10^4$ \\
+9    & 9.001  & 79.1   & 1.2 / $2.3\times10^5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\noindent For $\lambda>10$ both use a Gaussian with mean $\lambda-0.5$, as RAMSES \texttt{poissdev} does (left unchanged).
+In the runs $\lambda$ per cell stays $\lesssim0.15$, where the old draw gives $1-e^{-\lambda}$ instead of $\lambda$ (a few \% too few
+stars, growing with $\lambda$).
+Regression from the ICs to $a=0.065$ (\texttt{runs/fid3/regress}): 4 vs 8 ranks and old\_buggy vs the pre-fix binary all form the same
+211 stars at the same steps (roundoff-level differences). The 4 KB hydro tests pass (\texttt{runs/fid3/hydro\_suite}).
+
+\section*{2. Results, 4 cMpc/h, 0.01\,c}
+\begin{table}[H]\centering\small
+\begin{tabular}{l rrr rrr}
+\toprule
+ & \multicolumn{3}{c}{star particles} & \multicolumn{3}{c}{$x_\mathrm{HII}$ (volume)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+$z$ & fid2 & ysr15n1 & fid3 & fid2 & ysr15n1 & fid3 \\
+\midrule
+9.0  & 6\,289   & 7\,795   & 7\,687   & 0.060 & 0.092 & 0.090 \\
+7.33 & 20\,635  & 22\,954  & 22\,822  & 0.203 & 0.263 & 0.263 \\
+5.9  & 69\,999  & 69\,360  & 71\,072  & 0.627 & 0.729 & 0.719 \\
+5.0  & 163\,998 & 155\,396 & 167\,381 & 0.956 & 0.994 & 0.994 \\
+\bottomrule
+\end{tabular}
+\caption{ysr15n1 = fid2 + young-star refinement with the old Poisson draw; fid3 = ysr15n1 + the fix. The fid3/ysr15n1 star excess
+appears below $z\sim6$ (peak $+12\%$ at $z\approx5.3$). Halo $M_\star$ at $z=5$: $1.30/1.22/1.32\times10^9\,M_\odot$; escaping
+ionizing rate (ray-traced): $1.81/1.85/1.84\times10^{53}$\,s$^{-1}$; global ray-traced $f_\mathrm{esc}$ 0.066/0.093/0.102.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.49\textwidth]{figures/xHII.png}\hfill
+\includegraphics[width=0.49\textwidth]{figures/CSFRD.png}
+\caption{Reionization history and cosmic SFR density. fid3 (orange) lies on ysr15n1 (blue); the earlier reionization relative to fid2
+(black) comes from young-star refinement.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/fesc_z5.png}
+\includegraphics[width=\textwidth]{figures/fesc_z7.33.png}
+\caption{$f_\mathrm{esc}$ through $R_{200}$ versus halo mass, stellar mass and UV magnitude, $z=5$ (top) and $z=7.33$ (bottom);
+lines: photon-weighted, solid ray-traced, dashed M1 flux. Colours here: fid2 blue, ysr15n1 red, fid3 green. fid3 follows ysr15n1;
+both sit slightly above fid2 above $10^9\,M_\odot$. The relation stays flatter than the CoDa target ($\sim$0.5 at $10^9$, 0.02--0.05 at
+$10^{10}\,M_\odot$).}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.55\textwidth]{figures/uvlf_z5.9.png}
+\caption{UV luminosity function at $z=5.9$: the three runs agree within the box noise and with Bouwens et al.}
+\end{figure}
+
+\section*{3. What is next}
+\begin{itemize}\setlength\itemsep{0pt}
+\item \texttt{boxC\_h2\_eps0.03n0.5c0.1\_mech\_snx2\_ssp300\_fid3\_crad0.1}: 8\,cMpc/h, $0.1c$, $f=1$, 8 nodes; compare with
+\texttt{boxC\_\ldots\_crad0.1} (old fiducial, same box and $c_\mathrm{rad}$; 482 node-h measured) at the same redshifts, to check
+the fid3 effects where the massive halos are.
+\item Documentation: REDS\_calib \texttt{FIDUCIAL\_SETUP.md} (template ini = fid3), \texttt{comparisons/compare\_fid3\_z*} (full PDFs
+at 8 redshifts), JOURNAL 2026-12-17; KB naming table.
+\end{itemize}
+\end{document}

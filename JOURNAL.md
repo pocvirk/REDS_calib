@@ -581,3 +581,8 @@ c_rad 0.01c (closest MEGATRON recipe: smooth). 4 cMpc/h; each twin changes one t
   Cost 22 node-h on 1 node.
 - Launched `boxC_h2_eps0.03n0.5c0.1_mech_snx2_ssp300_fid3_crad0.1` (8 cMpc/h, 0.1 c, f = 1, 8 nodes batch), exact twin of
   `boxC_..._crad0.1` (482 node-h measured) + fid3 switches; est. ~600 node-h (530-720). PO: "hoping 8 Mpc will confirm".
+
+## 2026-12-17 (evening) — fid3 report + f_esc vs Mh / M* / M_UV
+- `reports/fid3_2026-12-17/fid3_report.pdf` (3 pages): Poisson fix validation, star counts / x_HII at z 9-5, f_esc triplets, UV LF.
+- `comparisons/compare_fid3_z{9.00,7.33,5.90,5.00}/budget_z*_fesc.png` (+ budget tables): fid3 follows ysr15n1 in f_esc vs Mh, M*, M_UV;
+  both slightly above fid2 above 1e9 Msun; still flatter than the CoDa target. Note: fid2 has 164k stars at z = 5, ysr15n1 155k, fid3 167k.
