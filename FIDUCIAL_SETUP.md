@@ -1,9 +1,26 @@
-# Fiducial REDS setup: every switch that matters (status 2026-11-30)
+# Fiducial REDS setup: every switch that matters (status 2026-12-17, fid3)
 
 This page is the restart point after a pause. It lists every setting of the calibrated fiducial model, why it has that
 value, what we measured when it was changed, and the traps. Dated findings are in [`JOURNAL.md`](JOURNAL.md).
 
 ## 0. In one paragraph
+
+**Fiducial = fid3 (adopted by PO on 2026-12-17)** = the 2026-11-30 fiducial below (fid2) **plus young-star refinement and the
+corrected SF Poisson draw**: `[amr] refine_young_stars = true` (age 15 Myr, 1 neighbour block), `[star_formation] poisson_sf = fiducial`,
+`rng = pool`. Code: dyablo `REDS_hydro` >= `061a4f31`, binary `dyablo_fid3/build_fid3`. Inis: the template
+[`inis/fiducial/fiducial_production_template.ini`](inis/fiducial/fiducial_production_template.ini) (= fid3 apart from the output
+paths), [`h2_eps0.03n0.5c0.1_mech_snx2_ssp300_fid3.ini`](inis/fiducial/h2_eps0.03n0.5c0.1_mech_snx2_ssp300_fid3.ini) (4 cMpc/h,
+0.01 c, done) and [`boxC_..._fid3_crad0.1.ini`](inis/fiducial/boxC_h2_eps0.03n0.5c0.1_mech_snx2_ssp300_fid3_crad0.1.ini)
+(8 cMpc/h, 0.1 c, 8 nodes, running from 2026-12-17: the confirmation in the calibration-size box).
+What fid3 changes (4 cMpc/h, 0.01 c, z = 5; `comparisons/compare_ysr_*`, `reio_v2/compare_fid3_z*`):
+- young-star refinement (vs fid2): reionization earlier (x_HII +29% at z 7.4; PO: welcome, fid2 was a bit late), every star-forming
+  halo reaches level_max, HMF unchanged, f_esc(Mh) barely changes, ~1.15x steps.
+- Poisson fix (vs `fid2_ysr15n1`, same run with the old draw): +8% M* at z = 5 (the gap grows below z ~ 6, when lambda per cell grows),
+  x_HII(z), CSFRD, UV LF, SMHM unchanged within noise, global ray-traced f_esc 0.102 vs 0.093.
+- 4 cMpc/h cost: 22 node-h to z = 5 on 1 node (develop QOS).
+- `rng = hash` (rank-independent draws, `3af60922`) is for TESTS that compare runs only; fiducial and production use `pool`.
+
+**fid2 (fiducial from 2026-11-30 to 2026-12-17), kept for reference:**
 
 **Fiducial (redefined by PO on 2026-11-30)** = the calibrated model **`h2_eps0.03n0.5c0.1_mech_snx2_ssp300`** (plot label
 `eps0.03n0.5c0.1_mech_snx2_t10_h2`, chosen by PO on 2026-11-24) **plus three time-stepping switches**: `[cosmology] da = 1.01`,
@@ -38,10 +55,10 @@ uses all three switches.
 | | |
 |---|---|
 | repository / branch | github.com/pocvirk/dyablo, branch `REDS_hydro` (built on `REDS`, itself from `cosmo_reio_mg_H_He` 46c74bef) |
-| commit | `fd85b1e9` (AveragesLogger) on top of `7b0f0215` (Compton) |
-| build | `dyablo_mg/build_avg` (binary 2026-11-20 06:21). Same physics as `build_h2`; adds `[run] dump_averages`. Never rebuild while runs use it |
+| commit | **fid3: `061a4f31`** (poisson_sf) on `30df34c2` (refine_young_stars) and `3af60922` (rng hash). fid2: `fd85b1e9` (AveragesLogger) on top of `7b0f0215` (Compton) |
+| build | **fid3: `dyablo_fid3/build_fid3`** (binary 2026-12-14, job 6177677; passed the 4 hydro tests). fid2: `dyablo_mg/build_avg` (binary 2026-11-20 06:21). Same physics as `build_h2`; adds `[run] dump_averages`. Never rebuild while runs use it |
 | local, uncommitted in that tree | a `DTDIAG` stderr print of each dt kernel (diagnostic only); PO's older edits to `Multigrid.h` and the grafic / particle_grid initial conditions (were in the tree for every calibration run) |
-| job script | `runs/reio_v2/avgone.sl` (1 node, 8 ranks, 1 GPU and 7 OpenMP threads each, `MPICH_GPU_SUPPORT_ENABLED=1`, `MPICH_GPU_IPC_ENABLED=0`); `avg8.sl` for 8 nodes; chained with `chain_avgN.sh <run> <job script> <max jobs>` |
+| job script | fid3: `runs/reio_v2/fid3_dev.sl` (1 node, develop QOS, `chain_fid3.sh`), `avg8_fid3.sl` (8 nodes, batch, `chain_avgN_fid3.sh`, hardened against Slurm timeouts). fid2: `runs/reio_v2/avgone.sl` (1 node, 8 ranks, 1 GPU and 7 OpenMP threads each, `MPICH_GPU_SUPPORT_ENABLED=1`, `MPICH_GPU_IPC_ENABLED=0`); `avg8.sl` for 8 nodes; chained with `chain_avgN.sh <run> <job script> <max jobs>` |
 
 Code changes the calibration depends on (all in that branch): BPASS age-dependent emissivity `2d42d730`; `reion_accel`
 `19ac96e3`; `rt_subcycling` `a99b4789`; **rho_HII advected by the hydro** `4c9d0330` (before it, Iliev Test 7 errors
@@ -58,6 +75,8 @@ negative-pressure fallback `f2bf5a04`; Compton `7b0f0215`.
 | `[mesh] xmax` etc. | 5.9603633880615234 (Mpc, = 4 cMpc/h), periodic | |
 | `[amr] level_min / level_max` | 6 / 10 | blocks `bx=by=bz=4` -> dx_min 1.46 ckpc (146 pc at z = 9, 240 pc at z = 5). **Do not go coarser** (REDS needs ~150-250 pc; never CoDa III's 1.5 kpc). level_max 9 test: mech M* x1.04 / 1.23 / 1.50 at z 7.33 / 5.9 / 5, f_esc halves at z = 5; thermal FB much worse (x2.9) |
 | `[amr] markers_kernel` | `RefineCondition_mass` | quasi-Lagrangian |
+| `[amr] refine_young_stars` | **true** (fid3) | blocks holding a star younger than `refine_young_stars_age` are held at level_max (`30df34c2`). Without it, halos below ~2e8 Msun formed stars at levels < 10 (fid2) |
+| `refine_young_stars_age / _neighbors` | **15 Myr / 1** (fid3) | 15 Myr covers the SN phase (t_SNII 10 Myr) and the bulk of the BPASS ionizing output; 1 neighbour block around each |
 | `[amr] mass_refine_ramses` | true | RAMSES gas+DM criterion |
 | `[cosmology] mass_refine_factor / mass_coarsen_factor` | 16 / 0.9 | **8 x coarsen must stay < refine**, else the mesh flickers and every coarsening turns velocity spread into heat (cost a round of pancake runs, KB N10) |
 | `[amr] remap` | `MapUserData_mean_eint` | e_int-conserving coarsening (plain `MapUserData_mean` heats cold flows) |
@@ -118,6 +137,8 @@ so every module (MG, hydro, AMR) pays 1/f more steps.
 | `density_threshold` | 0.1 H/cm^3 | |
 | `mean_overdensity_threshold` | 200 | gas overdensity Delta Omega_b rho_c (code fix 83f1442c; was Omega_m) |
 | `temperature_threshold` | 2e4 K | |
+| `poisson_sf` | **fiducial** (fid3) | number of star particles per cell per step drawn from Poisson(lambda). `old_buggy` = the upstream draw (`Proba += lambda/n` instead of `*=`, KB N16): <N> = 1 - e^-lambda for small lambda, i.e. too few stars once lambda ~ 0.1-1. The lambda > 10 Gaussian branch has mean lambda - 0.5, as in RAMSES (left as is). Unit test + regression + hydro suite: `runs/fid3/` |
+| `rng` | **pool** | Kokkos random pool. `hash` = rank-independent draws for tests comparing runs (rank/decomposition changes); never in production |
 | `mass_star` | **1e4 Msun** | particle mass quantum (~100 SNe per particle, the mechanical-FB regime). Without it particles are ~3.6e3 Msun at z > 11.5 and grow as a^3; all runs were redone from ICs on 2026-11-12 because it was missing. Re-check if dx_min or n_th changes |
 
 ## 7. Supernova feedback
@@ -176,6 +197,8 @@ young-star-mass field `src`; photons come from the table up to `emissivity_tmax`
    run directory.
 6. Never edit a running chain script; kill it by PID first.
 7. New dyablo version: rerun the 4 idealised hydro tests and Iliev Test 7 before trusting it.
+8. fid3 switches need dyablo >= `061a4f31`: older binaries do not implement `poisson_sf` / `refine_young_stars`; use `dyablo_fid3/build_fid3` (or a newer build of `REDS_hydro`).
+9. `rng = hash` only in tests; production `rng = pool`.
 
 ## 12. Analysis settings behind every calibration plot
 
@@ -198,4 +221,6 @@ Gamma, tau. Labels spell out SF, FB type and t_SNII.
 | c_rad | `_raccel` vs `_crad0.1` (vs `_crad1`); RAMSES `fidmech_c0.01` vs `_c0.1` | small M* effect; f_esc response differs between codes |
 | f = 1 | Iliev Test 7 (dyablo + RAMSES), `_crad0.1` vs `_crad0.1_f1` | f = 1 adopted |
 | da | `_raccel` vs `_raccel_da1.01` vs fiducial | da = 1.01 adopted |
-| running | `h2_eps0.03n0.5c0.1_mech_snx2_ssp300_fid2` (the new fiducial, 1 node, from 2026-11-30); `boxC_h2_eps0.03n0.5c0.1_mech_snx2_ssp300_crad0.1` (0.1 c, f = 1, reion_accel, da 1.01, 8 nodes, from 2026-11-29) | |
+| young-star refinement | `_fid2` vs `_fid2_ysr15n1` (`comparisons/compare_ysr_*`, halo maps) | earlier reionization, SF halos at level_max; adopted in fid3 |
+| Poisson fix | `_fid2_ysr15n1` vs `_fid3` (`reio_v2/compare_fid3_z*`) | +8% M* at z = 5, other observables unchanged; adopted in fid3 |
+| running | `boxC_h2_eps0.03n0.5c0.1_mech_snx2_ssp300_fid3_crad0.1` (fid3, 8 cMpc/h, 0.1 c, 8 nodes, from 2026-12-17; est. ~600 node-h): twin of `boxC_..._crad0.1` (done, 482 node-h) | |

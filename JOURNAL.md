@@ -569,3 +569,15 @@ c_rad 0.01c (closest MEGATRON recipe: smooth). 4 cMpc/h; each twin changes one t
   loss), 0.89-0.90 at z = 7.33, ~1.01 at z = 5 -> the subcycling error changes sign with c_rad (gain at 0.01 c, loss at 0.1 c).
 - z = 7.33, 0.01 c -> 0.1 c: nsub100 x_HII 0.24 -> 0.16, M* +6% (the RAMSES trend); nsub1 x_HII 0.18 -> 0.22, M* -0.7% (dyablo: x_HII
   0.20 -> 0.21, M* down). Verdict waits for nsub1 c0.1 at z = 5 (~1 day).
+
+## 2026-12-17 — fid3 adopted as THE FIDUCIAL (PO); 8 cMpc/h 0.1 c confirmation run launched
+- fid3 = fid2 + `[amr] refine_young_stars` (15 Myr, 1 neighbour) + corrected SF Poisson draw (`[star_formation] poisson_sf = fiducial`,
+  KB N16; dyablo REDS_hydro `061a4f31`, pushed 2026-12-14) + `rng = pool`. FIDUCIAL_SETUP.md and `inis/fiducial/` updated (template = fid3).
+- Fix validation (`runs/fid3/`): unit test of the draw (mean = lambda for 0.001-9, chi2/dof ~ 1; old draw 0.63 at lambda 1, 79 at 9);
+  4 vs 8 ranks same 211 stars to a = 0.065; `old_buggy` reproduces the pre-fix binary; 4 KB hydro tests PASS.
+- 4 cMpc/h, 0.01 c, to z = 5 (`comparisons/compare_fid3_z*`, fid2 / fid2_ysr15n1 / fid3, full PDFs inside): vs its twin fid2_ysr15n1
+  (old draw) M* +8% at z = 5 (gap grows below z ~ 6, peak +12% at z 5.3), x_HII(z) identical (0.9936 vs 0.9938 at z = 5), CSFRD,
+  UV LF, SMHM, occupation within noise; global ray-traced f_esc 0.102 vs 0.093. The earlier reionization vs fid2 comes from ysr.
+  Cost 22 node-h on 1 node.
+- Launched `boxC_h2_eps0.03n0.5c0.1_mech_snx2_ssp300_fid3_crad0.1` (8 cMpc/h, 0.1 c, f = 1, 8 nodes batch), exact twin of
+  `boxC_..._crad0.1` (482 node-h measured) + fid3 switches; est. ~600 node-h (530-720). PO: "hoping 8 Mpc will confirm".
